@@ -109,6 +109,38 @@ function renderUsersTable(users) {
   }).join('');
 }
 
+function showConfirmDialog(title, message, okLabel) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('confirm-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const bodyEl = document.getElementById('confirm-modal-body');
+    const okBtn = document.getElementById('btn-confirm-ok');
+    const cancelBtn = document.getElementById('btn-confirm-cancel');
+    const cancelX = document.getElementById('btn-confirm-cancel-x');
+    if (!modal || !okBtn) {
+      resolve(window.confirm(message));
+      return;
+    }
+    titleEl.textContent = title || 'Konfirmasi';
+    bodyEl.textContent = message || '';
+    okBtn.textContent = okLabel || 'Ya, Lanjutkan';
+    modal.classList.remove('hidden');
+
+    const cleanup = (ans) => {
+      modal.classList.add('hidden');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      cancelX.removeEventListener('click', onCancel);
+      resolve(ans);
+    };
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    cancelX.addEventListener('click', onCancel);
+  });
+}
+
 async function triggerWorkflowBackend(wfAction) {
   if (!state.session || !state.session.token) {
     showToast('Sesi berakhir. Silakan login kembali.', true);
@@ -343,6 +375,13 @@ function bindEvents() {
         showToast(`Lengkapi Kluster & Uraian AoI untuk Grade D/E terlebih dahulu: ${missingAoi.slice(0, 3).join(', ')}${missingAoi.length > 3 ? '...' : ''}`, true);
         return;
       }
+      const satObj = SATKER_LIST.find(s => s.id === state.activeSatkerId);
+      const confirmed = await showConfirmDialog(
+        'Konfirmasi Submit ke Tim Ortala',
+        `Kirim kertas kerja "${satObj?.name || state.activeSatkerId}" ke Tim Ortala? Setelah dikirim, isian PIC Unit akan terkunci sampai dikembalikan untuk revisi oleh Tim Ortala.`,
+        'Ya, Submit Sekarang'
+      );
+      if (!confirmed) return;
       const ok = await triggerWorkflowBackend('submit', () => { d.status = 'Terkirim ke Ortala'; });
       if (ok) showToast('Kertas kerja & eviden berhasil dikirim ke Tim Ortala!');
     } else if (action === 'wf-revisi') {

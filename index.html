@@ -150,6 +150,23 @@
     </div>
   </div>
 
+  <!-- Modal Konfirmasi Aksi -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-head">
+        <div>
+          <strong id="confirm-modal-title" style="font-size: 14px;">Konfirmasi</strong>
+        </div>
+        <button type="button" id="btn-confirm-cancel-x" style="color: #cbd5e1; font-size: 16px; padding: 4px 8px;">✕</button>
+      </div>
+      <div id="confirm-modal-body" class="modal-body" style="font-size: 13px; line-height: 1.6; color: var(--text-main);"></div>
+      <div class="modal-foot" style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-outline">Batal</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-emerald">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Prompt Pilih Master Template .xlsx Saat Export -->
   <div id="template-modal" class="modal-backdrop hidden">
     <div class="modal-card">
