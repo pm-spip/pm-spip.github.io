@@ -42,7 +42,10 @@
         </div>
         <div style="margin-bottom: 14px;">
           <label class="form-label" for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-control" autocomplete="current-password" placeholder="Masukkan password..." required />
+          <div class="pwd-wrap">
+            <input type="password" id="login-password" class="form-control" autocomplete="current-password" placeholder="Masukkan password..." required />
+            <button type="button" class="pwd-toggle-btn" data-toggle-pwd="login-password" aria-label="Tampilkan password">Lihat</button>
+          </div>
         </div>
         <button type="submit" id="btn-login-submit" class="btn btn-sky" style="width: 100%; padding: 10px; font-size: 13px;">
           Masuk ke Sistem SPIP →
@@ -140,7 +143,10 @@
             </div>
             <div>
               <label class="form-label" id="usr-password-label">Password</label>
-              <input type="password" id="usr-password" class="form-control" placeholder="Masukkan password..." />
+              <div class="pwd-wrap">
+                <input type="password" id="usr-password" class="form-control" placeholder="Masukkan password..." />
+                <button type="button" class="pwd-toggle-btn" data-toggle-pwd="usr-password" aria-label="Tampilkan password">Lihat</button>
+              </div>
             </div>
             <div style="grid-column: 1 / -1;">
               <label class="form-label">Nama Lengkap / Jabatan</label>

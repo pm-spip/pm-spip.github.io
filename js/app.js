@@ -121,6 +121,9 @@ function openUserEditModal(userObj) {
   pwdLabel.textContent = isEdit ? 'Password Baru (opsional)' : 'Password Awal';
   pwdInput.placeholder = isEdit ? 'Kosongkan jika tidak diubah' : 'Masukkan password awal...';
   pwdInput.value = '';
+  pwdInput.type = 'password';
+  const usrPwdToggle = document.querySelector('[data-toggle-pwd="usr-password"]');
+  if (usrPwdToggle) usrPwdToggle.textContent = 'Lihat';
 
   document.getElementById('usr-fullname').value = isEdit ? (userObj.fullName || '') : '';
   document.getElementById('usr-role').value = isEdit ? (userObj.role || 'pic_unit') : 'pic_unit';
@@ -399,6 +402,17 @@ function bindEvents() {
 
   // Delegated Click Events inside Main & Header & Modals
   document.body.addEventListener('click', async (e) => {
+    const pwdToggleBtn = e.target.closest('[data-toggle-pwd]');
+    if (pwdToggleBtn) {
+      const inputEl = document.getElementById(pwdToggleBtn.getAttribute('data-toggle-pwd'));
+      if (inputEl) {
+        const show = inputEl.type === 'password';
+        inputEl.type = show ? 'text' : 'password';
+        pwdToggleBtn.textContent = show ? 'Tutup' : 'Lihat';
+      }
+      return;
+    }
+
     const k5SubBtn = e.target.closest('[data-k5sub]');
     if (k5SubBtn) {
       state.activeK5Sub = k5SubBtn.getAttribute('data-k5sub');
