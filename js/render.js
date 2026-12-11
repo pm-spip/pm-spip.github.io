@@ -999,21 +999,21 @@ function renderTab3() {
 const K5_SUB_INFO = {
   kk5_1a: {
     title: 'KK 5.1 A — Capaian Outcome Sasaran Strategis K/L',
-    desc: 'Otomatis disinkronkan dari Sasaran Strategis & Indikator pada KK 1.1. Isi Realisasi, Polaritas, dan 3 kriteria kualitas data.',
-    sourceLabel: '🔗 Dari KK 1.1',
-    emptyHint: 'Tambahkan Sasaran Strategis & Indikator di Tab Penetapan Tujuan (KK 1.1) agar otomatis muncul di sini.'
+    desc: 'Tambahkan Sasaran Strategis & Indikator secara mandiri, atau klik tombol Sinkron dari KK 1.1 jika indikatornya sama.',
+    syncLabel: '🔄 Sinkron dari KK 1.1',
+    emptyHint: 'Klik "+ Tambah Sasaran Strategis" untuk mengisi mandiri, atau klik "🔄 Sinkron dari KK 1.1" untuk menarik data dari Penetapan Tujuan.'
   },
   kk5_1b: {
     title: 'KK 5.1 B — Capaian Outcome Sasaran Program (Satker)',
-    desc: 'Otomatis disinkronkan dari Sasaran Program & Indikator pada KK 2.1. Isi Realisasi, Polaritas, dan 4 kriteria kualitas data.',
-    sourceLabel: '🔗 Dari KK 2.1',
-    emptyHint: 'Tambahkan Sasaran Program & Indikator di Tab Penetapan Tujuan (KK 2.1) agar otomatis muncul di sini.'
+    desc: 'Tambahkan Sasaran Program & Indikator secara mandiri, atau klik tombol Sinkron dari KK 2.1 jika indikatornya sama.',
+    syncLabel: '🔄 Sinkron dari KK 2.1',
+    emptyHint: 'Klik "+ Tambah Sasaran Strategis" untuk mengisi mandiri, atau klik "🔄 Sinkron dari KK 2.1" untuk menarik data dari Penetapan Tujuan.'
   },
   kk5_2: {
     title: 'KK 5.2 — Capaian Output Sasaran Kegiatan',
-    desc: 'Otomatis disinkronkan dari Sasaran Kegiatan & Indikator pada KK 2.2. Isi Realisasi, Polaritas, dan 3 kriteria kualitas data.',
-    sourceLabel: '🔗 Dari KK 2.2',
-    emptyHint: 'Tambahkan Sasaran Kegiatan & Indikator di Tab Penetapan Tujuan (KK 2.2) agar otomatis muncul di sini.'
+    desc: 'Tambahkan Sasaran Kegiatan & Indikator secara mandiri, atau klik tombol Sinkron dari KK 2.2 jika indikatornya sama.',
+    syncLabel: '🔄 Sinkron dari KK 2.2',
+    emptyHint: 'Klik "+ Tambah Sasaran Strategis" untuk mengisi mandiri, atau klik "🔄 Sinkron dari KK 2.2" untuk menarik data dari Penetapan Tujuan.'
   }
 };
 
@@ -1033,28 +1033,33 @@ function renderK5IndikatorRowHtml(k5Key, ind, pathStr, editable) {
   return `
     <div class="k1-ind-row">
       <div class="k5-ind-top">
-        <div class="k5-ind-label">
-          ${escapeHtml(ind.indikator || '(Indikator belum diisi)')}
-          ${ind.satuan ? `<span class="tag tag-slate" style="font-size: 10px; margin-left: 6px;">${escapeHtml(ind.satuan)}</span>` : ''}
+        <div class="k5-field-wrap">
+          <label>Indikator Kinerja</label>
+          <input type="text" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.indikator || '')}" data-action="k5-tree-edit" data-level="indikator" data-path="${pathStr}" data-field="indikator" placeholder="Uraian Indikator Kinerja..." />
+        </div>
+        <div class="k5-field-wrap">
+          <label>Satuan</label>
+          <input type="text" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.satuan || '')}" data-action="k5-tree-edit" data-level="indikator" data-path="${pathStr}" data-field="satuan" placeholder="Satuan" />
         </div>
         <div class="k5-field-wrap">
           <label>Target</label>
-          <input type="text" inputmode="decimal" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.target || '')}" data-action="k5-tree-edit" data-path="${pathStr}" data-field="target" placeholder="mis. 1.200,5" />
+          <input type="text" inputmode="decimal" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.target || '')}" data-action="k5-tree-edit" data-level="indikator" data-path="${pathStr}" data-field="target" placeholder="mis. 1.200,5" />
         </div>
         <div class="k5-field-wrap">
           <label>Realisasi</label>
-          <input type="text" inputmode="decimal" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.realisasi || '')}" data-action="k5-tree-edit" data-path="${pathStr}" data-field="realisasi" placeholder="mis. 1.150" />
+          <input type="text" inputmode="decimal" class="form-control" style="padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ind.realisasi || '')}" data-action="k5-tree-edit" data-level="indikator" data-path="${pathStr}" data-field="realisasi" placeholder="mis. 1.150" />
         </div>
         <div class="k5-field-wrap">
           <label>Polaritas</label>
-          <select class="form-control" style="padding: 5px 6px;" ${!editable ? 'disabled' : ''} data-action="k5-tree-edit" data-path="${pathStr}" data-field="polaritas">
+          <select class="form-control" style="padding: 5px 6px;" ${!editable ? 'disabled' : ''} data-action="k5-tree-edit" data-level="indikator" data-path="${pathStr}" data-field="polaritas">
             <option value="0" ${String(ind.polaritas) !== '1' ? 'selected' : ''}>Positif (↑)</option>
             <option value="1" ${String(ind.polaritas) === '1' ? 'selected' : ''}>Negatif (↓)</option>
           </select>
         </div>
-        <div style="display: flex; align-items: center; gap: 6px; justify-content: flex-end; padding-top: 14px;">
+        <div style="display: flex; align-items: center; gap: 5px; justify-content: flex-end; padding-bottom: 3px;">
           <span class="tag ${pctTagCls}" style="font-size: 11px;">${pctStr}</span>
           <span class="tag ${res.simpulan === 'Ya' ? 'tag-emerald' : 'tag-rose'}" style="font-size: 10px;">${res.simpulan === 'Ya' ? 'Y' : 'T'}</span>
+          ${editable ? `<button type="button" class="btn btn-rose" style="padding: 3px 7px; font-size: 10px;" data-action="k5-tree-del" data-level="indikator" data-path="${pathStr}" title="Hapus indikator">✕</button>` : ''}
         </div>
       </div>
       <div class="yt-strip">
@@ -1077,7 +1082,7 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
   if (!Array.isArray(tree) || tree.length === 0) {
     return `
       <div style="text-align: center; padding: 24px; border: 2px dashed var(--border-strong); border-radius: 10px; color: var(--text-muted); margin-bottom: 12px;">
-        <strong>Belum ada data indikator untuk ${escapeHtml(info.title)}.</strong>
+        <strong>Belum ada data indikator pada ${escapeHtml(info.title)}.</strong>
         <div style="font-size: 12px; margin-top: 4px;">${escapeHtml(info.emptyHint)}</div>
       </div>
     `;
@@ -1091,76 +1096,69 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
     if (k5Key === 'kk5_1a') {
       const inds = s.indikators || [];
       indCount = inds.length;
-      bodyHtml = inds.length > 0
-        ? `<div class="k1-ind-list">${inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_1a', ind, `${si}.${ii}`, editable)).join('')}</div>`
-        : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada indikator pada Sasaran Strategis ini di KK 1.1.</div>`;
+      bodyHtml = `
+        <div class="k1-ind-list">${inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_1a', ind, `${si}.${ii}`, editable)).join('')}</div>
+        ${editable ? `<div><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="indikator" data-path="${si}">+ Tambah Indikator Outcome K/L</button></div>` : ''}
+      `;
     } else if (k5Key === 'kk5_1b') {
       const progs = s.programs || [];
-      bodyHtml = progs.length > 0
-        ? progs.map((p, pi) => {
-            const inds = p.indikators || [];
-            indCount += inds.length;
-            return `
-              <div class="k1-branch">
-                <div class="k1-branch-bar">
-                  <span class="tag tag-sky">Saspro ${pi + 1}</span>
-                  <div style="flex: 1; font-size: 12px;">
-                    <strong>${escapeHtml(p.sasaranProgram || p.namaProgram || '(Belum diisi di KK 2.1)')}</strong>
-                    ${p.namaProgram && p.sasaranProgram ? `<span style="color: var(--text-muted); margin-left: 6px;">(${escapeHtml(p.namaProgram)})</span>` : ''}
-                  </div>
-                  <span class="tag tag-slate" style="font-size: 10px;">🔗 Dari KK 2.1</span>
-                </div>
-                <div class="k1-ind-list">
-                  ${inds.length > 0
-                    ? inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_1b', ind, `${si}.${pi}.${ii}`, editable)).join('')
-                    : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada indikator Saspro di KK 2.1.</div>`}
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada Sasaran Program di KK 2.1 untuk Sasaran Strategis ini.</div>`;
+      bodyHtml = progs.map((p, pi) => {
+        const pPath = `${si}.${pi}`;
+        const inds = p.indikators || [];
+        indCount += inds.length;
+        return `
+          <div class="k1-branch">
+            <div class="k1-branch-bar">
+              <span class="tag tag-sky">Saspro ${pi + 1}</span>
+              <input type="text" class="form-control" style="width: 210px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.namaProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="namaProgram" placeholder="Nama Program" />
+              <input type="text" class="form-control" style="flex: 1; min-width: 200px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
+              ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="program" data-path="${pPath}">✕</button>` : ''}
+            </div>
+            <div class="k1-ind-list">
+              ${inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_1b', ind, `${pPath}.${ii}`, editable)).join('')}
+            </div>
+            ${editable ? `<div style="margin-top: 6px;"><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="indikator" data-path="${pPath}">+ Tambah Indikator Saspro</button></div>` : ''}
+          </div>
+        `;
+      }).join('') + (editable ? `<div><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="program" data-path="${si}">+ Tambah Sasaran Program</button></div>` : '');
     } else {
       const progs = s.programs || [];
-      bodyHtml = progs.length > 0
-        ? progs.map((p, pi) => {
-            const kegs = p.kegiatans || [];
-            const kegsHtml = kegs.length > 0
-              ? kegs.map((k, ki) => {
-                  const inds = k.indikators || [];
-                  indCount += inds.length;
-                  return `
-                    <div class="k1-branch lvl-keg">
-                      <div class="k1-branch-bar">
-                        <span class="tag tag-indigo">Kegiatan ${ki + 1}</span>
-                        <div style="flex: 1; font-size: 12px;">
-                          <strong>${escapeHtml(k.sasaranKegiatan || k.namaKegiatan || '(Belum diisi di KK 2.2)')}</strong>
-                          ${k.unitKerja ? `<span style="color: var(--text-muted); margin-left: 6px;">• ${escapeHtml(k.unitKerja)}</span>` : ''}
-                        </div>
-                        <span class="tag tag-slate" style="font-size: 10px;">🔗 Dari KK 2.2</span>
-                      </div>
-                      <div class="k1-ind-list">
-                        ${inds.length > 0
-                          ? inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_2', ind, `${si}.${pi}.${ki}.${ii}`, editable)).join('')
-                          : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada indikator Kegiatan di KK 2.2.</div>`}
-                      </div>
-                    </div>
-                  `;
-                }).join('')
-              : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada Sasaran Kegiatan di KK 2.2 untuk Saspro ini.</div>`;
-
-            return `
-              <div class="k1-branch">
-                <div class="k1-branch-bar">
-                  <span class="tag tag-sky">Saspro ${pi + 1}</span>
-                  <div style="flex: 1; font-size: 12px;">
-                    <strong>${escapeHtml(p.sasaranProgram || p.namaProgram || '(Belum diisi di KK 2.1)')}</strong>
-                  </div>
-                </div>
-                ${kegsHtml}
+      bodyHtml = progs.map((p, pi) => {
+        const pPath = `${si}.${pi}`;
+        const kegs = p.kegiatans || [];
+        const kegsHtml = kegs.map((k, ki) => {
+          const kPath = `${pPath}.${ki}`;
+          const inds = k.indikators || [];
+          indCount += inds.length;
+          return `
+            <div class="k1-branch lvl-keg">
+              <div class="k1-branch-bar">
+                <span class="tag tag-indigo">Kegiatan ${ki + 1}</span>
+                <input type="text" class="form-control" style="width: 185px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.unitKerja || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="unitKerja" placeholder="Unit Kerja" />
+                <input type="text" class="form-control" style="flex: 1; min-width: 150px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.namaKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="namaKegiatan" placeholder="Nama Kegiatan" />
+                <input type="text" class="form-control" style="flex: 1.2; min-width: 170px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.sasaranKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="sasaranKegiatan" placeholder="Uraian Sasaran Kegiatan" />
+                ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="kegiatan" data-path="${kPath}">✕</button>` : ''}
               </div>
-            `;
-          }).join('')
-        : `<div style="font-size: 11px; color: var(--text-light); font-style: italic;">Belum ada Sasaran Program / Kegiatan di KK 2.1–2.2 untuk Sasaran Strategis ini.</div>`;
+              <div class="k1-ind-list">
+                ${inds.map((ind, ii) => renderK5IndikatorRowHtml('kk5_2', ind, `${kPath}.${ii}`, editable)).join('')}
+              </div>
+              ${editable ? `<div style="margin-top: 6px;"><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="indikator" data-path="${kPath}">+ Tambah Indikator Kegiatan</button></div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="k1-branch">
+            <div class="k1-branch-bar">
+              <span class="tag tag-sky">Saspro ${pi + 1}</span>
+              <input type="text" class="form-control" style="flex: 1; min-width: 220px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
+              ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="program" data-path="${pPath}">✕</button>` : ''}
+            </div>
+            ${kegsHtml}
+            ${editable ? `<div style="margin-top: 6px;"><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="kegiatan" data-path="${pPath}">+ Tambah Sasaran Kegiatan</button></div>` : ''}
+          </div>
+        `;
+      }).join('') + (editable ? `<div><button type="button" class="k1-mini-btn" data-action="k5-tree-add" data-level="program" data-path="${si}">+ Tambah Sasaran Program</button></div>` : '');
     }
 
     return `
@@ -1168,9 +1166,9 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
         <div class="k1-tree-head">
           <button type="button" class="btn btn-outline" style="padding: 3px 8px; font-size: 11px;" data-action="k5-tree-toggle" data-path="${si}">${isCollapsed ? '▸' : '▾'}</button>
           <span class="tag tag-slate">Sastra #${si + 1}</span>
-          <div style="flex: 1; font-size: 13px; font-weight: 700; color: var(--text-main);">${escapeHtml(s.sasaranStrategis)}</div>
-          <span class="tag tag-slate" style="font-size: 10px;">${info.sourceLabel}</span>
+          <input type="text" class="form-control" style="flex: 1; padding: 6px 10px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(s.sasaranStrategis || '')}" data-action="k5-tree-edit" data-level="sastra" data-path="${si}" data-field="sasaranStrategis" placeholder="Uraian Sasaran Strategis..." />
           <span class="tag tag-sky">${indCount} Indikator</span>
+          ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 11px;" data-action="k5-tree-del" data-level="sastra" data-path="${si}">Hapus</button>` : ''}
         </div>
         ${!isCollapsed ? `<div class="k1-tree-body">${bodyHtml}</div>` : ''}
       </div>
@@ -1180,7 +1178,6 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
 
 function renderTab4() {
   const d = getCurrentData();
-  syncK5Cascade(d);
   formatAllK1Targets(d);
 
   const sc = calcScores(state.activeSatkerId);
@@ -1206,7 +1203,7 @@ function renderTab4() {
   };
 
   document.getElementById('k3-cards-grid').innerHTML = `
-    <!-- KK 5.1 & 5.2 (Full-width Cascading Hierarchy) -->
+    <!-- KK 5.1 & 5.2 (Full-width Independent Hierarchy + Optional Sync) -->
     <div class="k5-full-card" style="border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px; ${dimStyle(can5, 'asesor_kinerja')}">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
         <div>
@@ -1232,8 +1229,16 @@ function renderTab4() {
         </button>
       </div>
 
-      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-        <strong style="color: var(--text-main);">${escapeHtml(k5Info.title)}</strong> — ${escapeHtml(k5Info.desc)}
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+        <div style="font-size: 12px; color: var(--text-muted); flex: 1; min-width: 240px;">
+          <strong style="color: var(--text-main);">${escapeHtml(k5Info.title)}</strong> — ${escapeHtml(k5Info.desc)}
+        </div>
+        ${can5 ? `
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 11px;" data-action="k5-sync-from-k1">${escapeHtml(k5Info.syncLabel)}</button>
+            <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px;" data-action="k5-tree-add" data-level="sastra" data-path="">+ Tambah Sasaran Strategis</button>
+          </div>
+        ` : ''}
       </div>
 
       ${renderK5HierarchyTree(activeK5, c3[activeK5] || [], can5)}

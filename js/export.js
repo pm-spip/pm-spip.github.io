@@ -429,7 +429,6 @@ function exportMasterTemplateWorkbook() {
   };
 
   // --- SHEET 8: KK 5-9 (PENCAPAIAN TUJUAN) ---
-  syncK5Cascade(d);
   const c3 = d.komponen3;
   const k5SummaryStr = (sc.k5_1a.avgPct !== null || sc.k5_1b.avgPct !== null || sc.k5_2.avgPct !== null)
     ? `5.1A: ${sc.k5_1a.avgPct !== null ? sc.k5_1a.avgPct.toFixed(1) + '% (' + sc.k5_1a.grade + ')' : '-'} | 5.1B: ${sc.k5_1b.avgPct !== null ? sc.k5_1b.avgPct.toFixed(1) + '% (' + sc.k5_1b.grade + ')' : '-'} | 5.2: ${sc.k5_2.avgPct !== null ? sc.k5_2.avgPct.toFixed(1) + '% (' + sc.k5_2.grade + ')' : '-'}`

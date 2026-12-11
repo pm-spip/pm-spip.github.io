@@ -98,61 +98,74 @@ function getK5CritDefs(k5Key) {
   ];
 }
 
-function syncK5Cascade(d) {
-  if (!d || !d.komponen1 || !d.komponen3) return;
+function createK5Indikator(k5Key) {
+  const base = {
+    _uid: genK1Uid('i5'),
+    indikator: '',
+    satuan: '',
+    target: '',
+    realisasi: '',
+    polaritas: '0',
+    sumber: '',
+    ikTepat: 'Ya',
+    dataAndal: 'Ya'
+  };
+  if (k5Key === 'kk5_1a') {
+    base.sasaranTepat = 'Ya';
+  } else if (k5Key === 'kk5_1b') {
+    base.relevan = 'Ya';
+    base.sasproTepat = 'Ya';
+  } else {
+    base.relevan = 'Ya';
+  }
+  return base;
+}
+
+function createK5TreeNode(k5Key, level) {
+  if (k5Key === 'kk5_1a') {
+    if (level === 'sastra') return { _uid: genK1Uid('s51a'), sasaranStrategis: '', collapsed: false, indikators: [createK5Indikator('kk5_1a')] };
+  } else if (k5Key === 'kk5_1b') {
+    if (level === 'sastra') return { _uid: genK1Uid('s51b'), sasaranStrategis: '', collapsed: false, programs: [createK5TreeNode('kk5_1b', 'program')] };
+    if (level === 'program') return { _uid: genK1Uid('p51b'), namaProgram: '', sasaranProgram: '', indikators: [createK5Indikator('kk5_1b')] };
+  } else if (k5Key === 'kk5_2') {
+    if (level === 'sastra') return { _uid: genK1Uid('s52'), sasaranStrategis: '', collapsed: false, programs: [createK5TreeNode('kk5_2', 'program')] };
+    if (level === 'program') return { _uid: genK1Uid('p52'), namaProgram: '', sasaranProgram: '', kegiatans: [createK5TreeNode('kk5_2', 'kegiatan')] };
+    if (level === 'kegiatan') return { _uid: genK1Uid('k52'), unitKerja: getActiveUnitNameShort(), namaKegiatan: '', sasaranKegiatan: '', indikators: [createK5Indikator('kk5_2')] };
+  }
+  return createK5Indikator(k5Key);
+}
+
+function syncK5Cascade(d, targetSub) {
+  if (!d || !d.komponen1 || !d.komponen3) return 0;
   syncK1Cascade(d);
 
-  const matchInd = (oldList, srcInd, idx) => {
+  const matchInd = (oldList, srcInd) => {
     if (!Array.isArray(oldList)) return null;
-    return oldList.find(x => (srcInd._uid && x._sourceId === srcInd._uid) || (srcInd.indikator && x.indikator === srcInd.indikator)) || oldList[idx] || null;
+    return oldList.find(x => (srcInd._uid && x._sourceId === srcInd._uid) || (srcInd.indikator && x.indikator === srcInd.indikator)) || null;
   };
+  const keepManual = (oldList, syncedIds) => (Array.isArray(oldList) ? oldList.filter(x => !x._sourceId && !syncedIds.has(x._uid)) : []);
+
+  let syncedCount = 0;
 
   // 1. KK 1.1 -> KK 5.1 A (Outcome Sasaran Strategis K/L)
-  const old51a = Array.isArray(d.komponen3.kk5_1a) ? d.komponen3.kk5_1a : [];
-  d.komponen3.kk5_1a = (d.komponen1.kk1_1 || []).map((s11, si) => {
-    const oldS = old51a.find(x => x._sourceId === s11._uid || x.sasaranStrategis === s11.sasaranStrategis) || old51a[si];
-    const indikators = (s11.indikators || []).map((ind, ii) => {
-      if (!ind._uid) ind._uid = genK1Uid('i11');
-      const oldI = matchInd(oldS?.indikators, ind, ii);
-      return {
-        _uid: oldI?._uid || genK1Uid('i51a'),
-        _sourceId: ind._uid,
-        indikator: ind.indikator || '',
-        satuan: ind.satuan || '',
-        sasaranTepat: oldI?.sasaranTepat || ind.sasaranTepat || 'Ya',
-        ikTepat: oldI?.ikTepat || ind.indikatorTepat || 'Ya',
-        dataAndal: oldI?.dataAndal || 'Ya',
-        target: oldI && oldI.target !== '' ? oldI.target : (ind.target || ''),
-        realisasi: oldI?.realisasi || '',
-        polaritas: oldI?.polaritas || '0',
-        sumber: oldI?.sumber || ''
-      };
-    });
-    return {
-      _uid: oldS?._uid || genK1Uid('s51a'),
-      _sourceId: s11._uid,
-      sasaranStrategis: s11.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
-      collapsed: oldS ? Boolean(oldS.collapsed) : false,
-      indikators
-    };
-  });
-
-  // 2. KK 2.1 -> KK 5.1 B (Outcome Sasaran Program / Satker)
-  const old51b = Array.isArray(d.komponen3.kk5_1b) ? d.komponen3.kk5_1b : [];
-  d.komponen3.kk5_1b = (d.komponen1.kk2_1 || []).map((s21, si) => {
-    const oldS = old51b.find(x => x._sourceId === s21._uid || x.sasaranStrategis === s21.sasaranStrategis) || old51b[si];
-    const programs = (s21.programs || []).map((p21, pi) => {
-      const oldP = (oldS?.programs || []).find(x => x._sourceId === p21._uid || x.sasaranProgram === p21.sasaranProgram) || oldS?.programs?.[pi];
-      const indikators = (p21.indikators || []).map((ind, ii) => {
-        if (!ind._uid) ind._uid = genK1Uid('i21');
-        const oldI = matchInd(oldP?.indikators, ind, ii);
+  if (!targetSub || targetSub === 'kk5_1a') {
+    const old51a = Array.isArray(d.komponen3.kk5_1a) ? d.komponen3.kk5_1a : [];
+    const usedS = new Set();
+    const syncedS = (d.komponen1.kk1_1 || []).map((s11, si) => {
+      const oldS = old51a.find(x => (s11._uid && x._sourceId === s11._uid) || (s11.sasaranStrategis && x.sasaranStrategis === s11.sasaranStrategis));
+      if (oldS) usedS.add(oldS._uid);
+      const usedI = new Set();
+      const syncedI = (s11.indikators || []).map((ind) => {
+        if (!ind._uid) ind._uid = genK1Uid('i11');
+        const oldI = matchInd(oldS?.indikators, ind);
+        if (oldI) usedI.add(oldI._uid);
+        syncedCount++;
         return {
-          _uid: oldI?._uid || genK1Uid('i51b'),
+          _uid: oldI?._uid || genK1Uid('i51a'),
           _sourceId: ind._uid,
           indikator: ind.indikator || '',
           satuan: ind.satuan || '',
-          relevan: oldI?.relevan || ind.keterkaitan || 'Ya',
-          sasproTepat: oldI?.sasproTepat || ind.sasaranTepat || 'Ya',
+          sasaranTepat: oldI?.sasaranTepat || ind.sasaranTepat || 'Ya',
           ikTepat: oldI?.ikTepat || ind.indikatorTepat || 'Ya',
           dataAndal: oldI?.dataAndal || 'Ya',
           target: oldI && oldI.target !== '' ? oldI.target : (ind.target || ''),
@@ -162,39 +175,40 @@ function syncK5Cascade(d) {
         };
       });
       return {
-        _uid: oldP?._uid || genK1Uid('p51b'),
-        _sourceId: p21._uid,
-        namaProgram: p21.namaProgram || '',
-        sasaranProgram: p21.sasaranProgram || '',
-        indikators
+        _uid: oldS?._uid || genK1Uid('s51a'),
+        _sourceId: s11._uid,
+        sasaranStrategis: s11.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
+        collapsed: oldS ? Boolean(oldS.collapsed) : false,
+        indikators: syncedI.concat(keepManual(oldS?.indikators, usedI))
       };
     });
-    return {
-      _uid: oldS?._uid || genK1Uid('s51b'),
-      _sourceId: s21._uid,
-      sasaranStrategis: s21.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
-      collapsed: oldS ? Boolean(oldS.collapsed) : false,
-      programs
-    };
-  });
+    d.komponen3.kk5_1a = syncedS.concat(keepManual(old51a, usedS));
+  }
 
-  // 3. KK 2.2 -> KK 5.2 (Output Sasaran Kegiatan)
-  const old52 = Array.isArray(d.komponen3.kk5_2) ? d.komponen3.kk5_2 : [];
-  d.komponen3.kk5_2 = (d.komponen1.kk2_2 || []).map((s22, si) => {
-    const oldS = old52.find(x => x._sourceId === s22._uid || x.sasaranStrategis === s22.sasaranStrategis) || old52[si];
-    const programs = (s22.programs || []).map((p22, pi) => {
-      const oldP = (oldS?.programs || []).find(x => x._sourceId === p22._uid || x.sasaranProgram === p22.sasaranProgram) || oldS?.programs?.[pi];
-      const kegiatans = (p22.kegiatans || []).map((k22, ki) => {
-        const oldK = (oldP?.kegiatans || []).find(x => x._sourceId === k22._uid || x.sasaranKegiatan === k22.sasaranKegiatan) || oldP?.kegiatans?.[ki];
-        const indikators = (k22.indikators || []).map((ind, ii) => {
-          if (!ind._uid) ind._uid = genK1Uid('i22');
-          const oldI = matchInd(oldK?.indikators, ind, ii);
+  // 2. KK 2.1 -> KK 5.1 B (Outcome Sasaran Program / Satker)
+  if (!targetSub || targetSub === 'kk5_1b') {
+    const old51b = Array.isArray(d.komponen3.kk5_1b) ? d.komponen3.kk5_1b : [];
+    const usedS = new Set();
+    const syncedS = (d.komponen1.kk2_1 || []).map((s21, si) => {
+      const oldS = old51b.find(x => (s21._uid && x._sourceId === s21._uid) || (s21.sasaranStrategis && x.sasaranStrategis === s21.sasaranStrategis));
+      if (oldS) usedS.add(oldS._uid);
+      const usedP = new Set();
+      const syncedP = (s21.programs || []).map((p21) => {
+        const oldP = (oldS?.programs || []).find(x => (p21._uid && x._sourceId === p21._uid) || (p21.sasaranProgram && x.sasaranProgram === p21.sasaranProgram));
+        if (oldP) usedP.add(oldP._uid);
+        const usedI = new Set();
+        const syncedI = (p21.indikators || []).map((ind) => {
+          if (!ind._uid) ind._uid = genK1Uid('i21');
+          const oldI = matchInd(oldP?.indikators, ind);
+          if (oldI) usedI.add(oldI._uid);
+          syncedCount++;
           return {
-            _uid: oldI?._uid || genK1Uid('i52'),
+            _uid: oldI?._uid || genK1Uid('i51b'),
             _sourceId: ind._uid,
             indikator: ind.indikator || '',
             satuan: ind.satuan || '',
             relevan: oldI?.relevan || ind.keterkaitan || 'Ya',
+            sasproTepat: oldI?.sasproTepat || ind.sasaranTepat || 'Ya',
             ikTepat: oldI?.ikTepat || ind.indikatorTepat || 'Ya',
             dataAndal: oldI?.dataAndal || 'Ya',
             target: oldI && oldI.target !== '' ? oldI.target : (ind.target || ''),
@@ -204,30 +218,88 @@ function syncK5Cascade(d) {
           };
         });
         return {
-          _uid: oldK?._uid || genK1Uid('k52'),
-          _sourceId: k22._uid,
-          unitKerja: k22.unitKerja || '',
-          namaKegiatan: k22.namaKegiatan || '',
-          sasaranKegiatan: k22.sasaranKegiatan || '',
-          indikators
+          _uid: oldP?._uid || genK1Uid('p51b'),
+          _sourceId: p21._uid,
+          namaProgram: p21.namaProgram || '',
+          sasaranProgram: p21.sasaranProgram || '',
+          indikators: syncedI.concat(keepManual(oldP?.indikators, usedI))
         };
       });
       return {
-        _uid: oldP?._uid || genK1Uid('p52'),
-        _sourceId: p22._uid,
-        namaProgram: p22.namaProgram || '',
-        sasaranProgram: p22.sasaranProgram || '',
-        kegiatans
+        _uid: oldS?._uid || genK1Uid('s51b'),
+        _sourceId: s21._uid,
+        sasaranStrategis: s21.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
+        collapsed: oldS ? Boolean(oldS.collapsed) : false,
+        programs: syncedP.concat(keepManual(oldS?.programs, usedP))
       };
     });
-    return {
-      _uid: oldS?._uid || genK1Uid('s52'),
-      _sourceId: s22._uid,
-      sasaranStrategis: s22.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
-      collapsed: oldS ? Boolean(oldS.collapsed) : false,
-      programs
-    };
-  });
+    d.komponen3.kk5_1b = syncedS.concat(keepManual(old51b, usedS));
+  }
+
+  // 3. KK 2.2 -> KK 5.2 (Output Sasaran Kegiatan)
+  if (!targetSub || targetSub === 'kk5_2') {
+    const old52 = Array.isArray(d.komponen3.kk5_2) ? d.komponen3.kk5_2 : [];
+    const usedS = new Set();
+    const syncedS = (d.komponen1.kk2_2 || []).map((s22, si) => {
+      const oldS = old52.find(x => (s22._uid && x._sourceId === s22._uid) || (s22.sasaranStrategis && x.sasaranStrategis === s22.sasaranStrategis));
+      if (oldS) usedS.add(oldS._uid);
+      const usedP = new Set();
+      const syncedP = (s22.programs || []).map((p22) => {
+        const oldP = (oldS?.programs || []).find(x => (p22._uid && x._sourceId === p22._uid) || (p22.sasaranProgram && x.sasaranProgram === p22.sasaranProgram));
+        if (oldP) usedP.add(oldP._uid);
+        const usedK = new Set();
+        const syncedK = (p22.kegiatans || []).map((k22) => {
+          const oldK = (oldP?.kegiatans || []).find(x => (k22._uid && x._sourceId === k22._uid) || (k22.sasaranKegiatan && x.sasaranKegiatan === k22.sasaranKegiatan));
+          if (oldK) usedK.add(oldK._uid);
+          const usedI = new Set();
+          const syncedI = (k22.indikators || []).map((ind) => {
+            if (!ind._uid) ind._uid = genK1Uid('i22');
+            const oldI = matchInd(oldK?.indikators, ind);
+            if (oldI) usedI.add(oldI._uid);
+            syncedCount++;
+            return {
+              _uid: oldI?._uid || genK1Uid('i52'),
+              _sourceId: ind._uid,
+              indikator: ind.indikator || '',
+              satuan: ind.satuan || '',
+              relevan: oldI?.relevan || ind.keterkaitan || 'Ya',
+              ikTepat: oldI?.ikTepat || ind.indikatorTepat || 'Ya',
+              dataAndal: oldI?.dataAndal || 'Ya',
+              target: oldI && oldI.target !== '' ? oldI.target : (ind.target || ''),
+              realisasi: oldI?.realisasi || '',
+              polaritas: oldI?.polaritas || '0',
+              sumber: oldI?.sumber || ''
+            };
+          });
+          return {
+            _uid: oldK?._uid || genK1Uid('k52'),
+            _sourceId: k22._uid,
+            unitKerja: k22.unitKerja || '',
+            namaKegiatan: k22.namaKegiatan || '',
+            sasaranKegiatan: k22.sasaranKegiatan || '',
+            indikators: syncedI.concat(keepManual(oldK?.indikators, usedI))
+          };
+        });
+        return {
+          _uid: oldP?._uid || genK1Uid('p52'),
+          _sourceId: p22._uid,
+          namaProgram: p22.namaProgram || '',
+          sasaranProgram: p22.sasaranProgram || '',
+          kegiatans: syncedK.concat(keepManual(oldP?.kegiatans, usedK))
+        };
+      });
+      return {
+        _uid: oldS?._uid || genK1Uid('s52'),
+        _sourceId: s22._uid,
+        sasaranStrategis: s22.sasaranStrategis || `(Sasaran Strategis #${si + 1})`,
+        collapsed: oldS ? Boolean(oldS.collapsed) : false,
+        programs: syncedP.concat(keepManual(oldS?.programs, usedP))
+      };
+    });
+    d.komponen3.kk5_2 = syncedS.concat(keepManual(old52, usedS));
+  }
+
+  return syncedCount;
 }
 
 function calcK5Indikator(ind, k5Key) {

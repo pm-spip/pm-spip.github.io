@@ -443,6 +443,60 @@ function bindEvents() {
         renderTab2();
         updateGlobalChips();
       }
+    } else if (action === 'k5-sync-from-k1') {
+      const k5Key = state.activeK5Sub || 'kk5_1a';
+      const cnt = syncK5Cascade(d, k5Key);
+      saveState();
+      renderTab4();
+      updateGlobalChips();
+      if (cnt > 0) {
+        showToast(`Berhasil menyinkronkan ${cnt} indikator dari Tab Penetapan Tujuan.`);
+      } else {
+        showToast('Belum ada data indikator pada sumber KK 1.1 / 2.1 / 2.2 untuk disinkronkan.', true);
+      }
+    } else if (action === 'k5-tree-add') {
+      const level = target.getAttribute('data-level');
+      const pathRaw = target.getAttribute('data-path') || '';
+      const parts = pathRaw ? pathRaw.split('.').map(n => parseInt(n, 10)) : [];
+      const k5Key = state.activeK5Sub || 'kk5_1a';
+      if (!Array.isArray(d.komponen3[k5Key])) d.komponen3[k5Key] = [];
+      const tree = d.komponen3[k5Key];
+      if (level === 'sastra') {
+        tree.push(createK5TreeNode(k5Key, 'sastra'));
+      } else if (level === 'program' && tree[parts[0]]) {
+        if (!Array.isArray(tree[parts[0]].programs)) tree[parts[0]].programs = [];
+        tree[parts[0]].programs.push(createK5TreeNode(k5Key, 'program'));
+      } else if (level === 'kegiatan' && tree[parts[0]]?.programs?.[parts[1]]) {
+        if (!Array.isArray(tree[parts[0]].programs[parts[1]].kegiatans)) tree[parts[0]].programs[parts[1]].kegiatans = [];
+        tree[parts[0]].programs[parts[1]].kegiatans.push(createK5TreeNode(k5Key, 'kegiatan'));
+      } else if (level === 'indikator') {
+        if (k5Key === 'kk5_1a' && tree[parts[0]]) {
+          tree[parts[0]].indikators.push(createK5Indikator(k5Key));
+        } else if (k5Key === 'kk5_1b' && tree[parts[0]]?.programs?.[parts[1]]) {
+          tree[parts[0]].programs[parts[1]].indikators.push(createK5Indikator(k5Key));
+        } else if (k5Key === 'kk5_2' && tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]) {
+          tree[parts[0]].programs[parts[1]].kegiatans[parts[2]].indikators.push(createK5Indikator(k5Key));
+        }
+      }
+      saveState();
+      renderTab4();
+      updateGlobalChips();
+    } else if (action === 'k5-tree-del') {
+      const level = target.getAttribute('data-level');
+      const parts = (target.getAttribute('data-path') || '').split('.').map(n => parseInt(n, 10));
+      const k5Key = state.activeK5Sub || 'kk5_1a';
+      const tree = d.komponen3[k5Key] || [];
+      if (level === 'sastra') tree.splice(parts[0], 1);
+      else if (level === 'program') tree[parts[0]]?.programs?.splice(parts[1], 1);
+      else if (level === 'kegiatan') tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.splice(parts[2], 1);
+      else if (level === 'indikator') {
+        if (k5Key === 'kk5_1a') tree[parts[0]]?.indikators?.splice(parts[1], 1);
+        else if (k5Key === 'kk5_1b') tree[parts[0]]?.programs?.[parts[1]]?.indikators?.splice(parts[2], 1);
+        else if (k5Key === 'kk5_2') tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]?.indikators?.splice(parts[3], 1);
+      }
+      saveState();
+      renderTab4();
+      updateGlobalChips();
     } else if (action === 'k5-tree-toggle') {
       const si = parseInt(target.getAttribute('data-path'), 10);
       const tree = d.komponen3[state.activeK5Sub || 'kk5_1a'];
@@ -596,16 +650,22 @@ function bindEvents() {
         saveState();
       }
     } else if (action === 'k5-tree-edit') {
+      const level = target.getAttribute('data-level') || 'indikator';
       const field = target.getAttribute('data-field');
       const parts = (target.getAttribute('data-path') || '').split('.').map(n => parseInt(n, 10));
       const k5Key = state.activeK5Sub || 'kk5_1a';
       const tree = d.komponen3[k5Key] || [];
-      let ind = null;
-      if (k5Key === 'kk5_1a') ind = tree[parts[0]]?.indikators?.[parts[1]];
-      else if (k5Key === 'kk5_1b') ind = tree[parts[0]]?.programs?.[parts[1]]?.indikators?.[parts[2]];
-      else if (k5Key === 'kk5_2') ind = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]?.indikators?.[parts[3]];
-      if (ind) {
-        ind[field] = target.value;
+      let node = null;
+      if (level === 'sastra') node = tree[parts[0]];
+      else if (level === 'program') node = tree[parts[0]]?.programs?.[parts[1]];
+      else if (level === 'kegiatan') node = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]];
+      else if (level === 'indikator') {
+        if (k5Key === 'kk5_1a') node = tree[parts[0]]?.indikators?.[parts[1]];
+        else if (k5Key === 'kk5_1b') node = tree[parts[0]]?.programs?.[parts[1]]?.indikators?.[parts[2]];
+        else if (k5Key === 'kk5_2') node = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]?.indikators?.[parts[3]];
+      }
+      if (node) {
+        node[field] = target.value;
         saveState();
       }
     }
@@ -652,24 +712,32 @@ function bindEvents() {
         saveState();
       }
     } else if (action === 'k5-tree-edit') {
+      const level = target.getAttribute('data-level') || 'indikator';
       const field = target.getAttribute('data-field');
       const parts = (target.getAttribute('data-path') || '').split('.').map(n => parseInt(n, 10));
       const k5Key = state.activeK5Sub || 'kk5_1a';
       const tree = d.komponen3[k5Key] || [];
-      let ind = null;
-      if (k5Key === 'kk5_1a') ind = tree[parts[0]]?.indikators?.[parts[1]];
-      else if (k5Key === 'kk5_1b') ind = tree[parts[0]]?.programs?.[parts[1]]?.indikators?.[parts[2]];
-      else if (k5Key === 'kk5_2') ind = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]?.indikators?.[parts[3]];
-      if (ind) {
+      let node = null;
+      if (level === 'sastra') node = tree[parts[0]];
+      else if (level === 'program') node = tree[parts[0]]?.programs?.[parts[1]];
+      else if (level === 'kegiatan') node = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]];
+      else if (level === 'indikator') {
+        if (k5Key === 'kk5_1a') node = tree[parts[0]]?.indikators?.[parts[1]];
+        else if (k5Key === 'kk5_1b') node = tree[parts[0]]?.programs?.[parts[1]]?.indikators?.[parts[2]];
+        else if (k5Key === 'kk5_2') node = tree[parts[0]]?.programs?.[parts[1]]?.kegiatans?.[parts[2]]?.indikators?.[parts[3]];
+      }
+      if (node) {
         let val = target.value;
         if (field === 'target' || field === 'realisasi') {
           val = formatTargetId(val);
           target.value = val;
         }
-        ind[field] = val;
+        node[field] = val;
         saveState();
-        renderTab4();
-        updateGlobalChips();
+        if (field === 'target' || field === 'realisasi' || field === 'polaritas') {
+          renderTab4();
+          updateGlobalChips();
+        }
       }
     } else if (action === 'edit-k2-field') {
       const suId = target.getAttribute('data-su-id');

@@ -1084,16 +1084,9 @@ footer {
 
 .k5-ind-top {
   display: grid;
-  grid-template-columns: minmax(180px, 1.4fr) 105px 105px 122px auto;
+  grid-template-columns: minmax(170px, 1.5fr) 86px 96px 96px 116px auto;
   gap: 8px;
-  align-items: center;
-}
-
-.k5-ind-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-main);
-  line-height: 1.4;
+  align-items: end;
 }
 
 .k5-field-wrap label {
@@ -1104,7 +1097,7 @@ footer {
   margin-bottom: 2px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 960px) {
   .k5-ind-top {
     grid-template-columns: 1fr;
   }
