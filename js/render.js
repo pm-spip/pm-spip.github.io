@@ -1056,9 +1056,9 @@ function renderK5IndikatorRowHtml(k5Key, ind, pathStr, editable) {
             <option value="1" ${String(ind.polaritas) === '1' ? 'selected' : ''}>Negatif (↓)</option>
           </select>
         </div>
-        <div style="display: flex; align-items: center; gap: 5px; justify-content: flex-end; padding-bottom: 3px;">
-          <span class="tag ${pctTagCls}" style="font-size: 11px;">${pctStr}</span>
-          <span class="tag ${res.simpulan === 'Ya' ? 'tag-emerald' : 'tag-rose'}" style="font-size: 10px;">${res.simpulan === 'Ya' ? 'Y' : 'T'}</span>
+        <div style="display: flex; align-items: center; gap: 6px; justify-content: flex-end; padding-bottom: 3px; white-space: nowrap;">
+          <span class="tag ${pctTagCls}" style="font-size: 11px;">Capaian: ${pctStr}</span>
+          <span class="tag ${res.simpulan === 'Ya' ? 'tag-emerald' : 'tag-rose'}" style="font-size: 11px;">Simpulan: ${res.simpulan}</span>
           ${editable ? `<button type="button" class="btn btn-rose" style="padding: 3px 7px; font-size: 10px;" data-action="k5-tree-del" data-level="indikator" data-path="${pathStr}" title="Hapus indikator">✕</button>` : ''}
         </div>
       </div>
