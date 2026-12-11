@@ -196,7 +196,8 @@ function exportMasterTemplateWorkbook() {
       ${buildExcelCell('Skor PM Akhir', 'sHeader')}
     </Row>
   `;
-  SATKER_LIST.forEach((u, i) => {
+  const satkerExportList = state.role === 'pic_unit' ? [sat] : SATKER_LIST;
+  satkerExportList.forEach((u, i) => {
     const ud = getSatkerData(u.id);
     const usc = calcScores(u.id);
     rowsSatker += `<Row>

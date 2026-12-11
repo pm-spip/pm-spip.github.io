@@ -143,11 +143,11 @@ function renderHeaderAndRole() {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('hidden'));
   const btnExportMaster = document.getElementById('btn-export-master');
   if (btnExportMaster) {
-    btnExportMaster.classList.toggle('hidden', state.role !== 'admin_ortala' && state.role !== 'reviewer_pk');
+    btnExportMaster.classList.remove('hidden');
   }
   const btnExportTab5 = document.getElementById('btn-export-master-tab5');
   if (btnExportTab5) {
-    btnExportTab5.classList.toggle('hidden', state.role !== 'admin_ortala' && state.role !== 'reviewer_pk');
+    btnExportTab5.classList.remove('hidden');
   }
 
   banner.classList.add('hidden');
