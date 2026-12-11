@@ -90,10 +90,10 @@ function scheduleBackendSave(satkerId) {
           iepk: Number(sc.iepk.toFixed(2))
         }
       });
-      updateSyncBadge('● Tersinkron Google Sheets', true);
+      updateSyncBadge('● Tersinkron Server', true);
     } catch (err) {
       updateSyncBadge('● Gagal Sync (Cek Koneksi)', false);
-      showToast('Sinkronisasi Google Sheets gagal: ' + err.message, true);
+      showToast('Sinkronisasi server gagal: ' + err.message, true);
     }
   }, 900);
 }
@@ -101,7 +101,7 @@ function scheduleBackendSave(satkerId) {
 async function syncFromBackend(silent) {
   if (!backendCfg.dbUrl || !state.session || state.session.mode !== 'gas') return;
   try {
-    updateSyncBadge('● Memuat dari Sheets...', true);
+    updateSyncBadge('● Memuat data...', true);
     const res = await callGasApi(backendCfg.dbUrl, {
       action: 'getBootstrap',
       token: state.session.token
@@ -113,8 +113,8 @@ async function syncFromBackend(silent) {
     }
     saveStateLocalOnly();
     switchTab(state.activeTab);
-    updateSyncBadge('● Tersinkron Google Sheets', true);
-    if (!silent) showToast('Data terbaru berhasil disinkronkan dari Google Sheets!');
+    updateSyncBadge('● Tersinkron Server', true);
+    if (!silent) showToast('Data terbaru berhasil disinkronkan dari server!');
   } catch (err) {
     updateSyncBadge('● Offline / Sesi Berakhir', false);
     if (/sesi|token|login|akun tidak aktif/i.test(err.message || '')) {

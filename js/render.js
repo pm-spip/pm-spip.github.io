@@ -125,7 +125,7 @@ function renderHeaderAndRole() {
   }
 
   const isGas = Boolean(backendCfg.dbUrl && state.session && state.session.mode === 'gas');
-  updateSyncBadge(isGas ? '● Tersinkron Google Sheets' : '● Mode Lokal (localStorage)', isGas);
+  updateSyncBadge(isGas ? '● Tersinkron Server' : '● Mode Lokal', isGas);
 
   const btnUsers = document.getElementById('btn-open-users');
   const btnSample = document.getElementById('btn-load-sample');

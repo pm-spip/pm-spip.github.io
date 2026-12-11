@@ -83,7 +83,7 @@ async function openUsersModal() {
     const res = await callGasApi(backendCfg.dbUrl, { action: 'listUsers', token: state.session.token });
     users = res.users || [];
   } catch (err) {
-    showToast('Gagal memuat daftar user dari Sheets: ' + err.message, true);
+    showToast('Gagal memuat daftar user dari server: ' + err.message, true);
   }
   renderUsersTable(users);
   document.getElementById('users-modal').classList.remove('hidden');
@@ -143,7 +143,7 @@ async function triggerWorkflowBackend(wfAction) {
     switchTab(state.activeTab);
     return true;
   } catch (err) {
-    showToast('Gagal update status di Google Sheets: ' + err.message, true);
+    showToast('Gagal update status di server: ' + err.message, true);
     return false;
   }
 }
@@ -215,7 +215,7 @@ function bindEvents() {
         token: state.session.token,
         user: { username, password, fullName, role, satkerId, allowedKK, active }
       });
-      showToast(`Akun ${username} disimpan ke Google Sheets.`);
+      showToast(`Akun ${username} disimpan ke server.`);
       await openUsersModal();
       document.getElementById('user-form').reset();
     } catch (err) {
@@ -843,7 +843,7 @@ loadState();
 bindEvents();
 const loginStatusEl = document.getElementById('login-backend-status');
 if (loginStatusEl) {
-  loginStatusEl.textContent = 'Terhubung ke Server Google Sheets SPIP Perpusnas RI';
+  loginStatusEl.textContent = 'Terhubung ke Server SPIP Perpusnas RI';
 }
 if (state.session && state.session.username && state.session.token && state.session.mode === 'gas') {
   applySessionToApp(state.session);
