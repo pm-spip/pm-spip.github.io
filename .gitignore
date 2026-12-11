@@ -1,0 +1,9 @@
+# macOS & Office temp files
+.DS_Store
+~$*
+
+# Backend & internal reference files (excluded from public GitHub Pages)
+gas-backend/
+AGENTS.md
+Manual PM SPIP 2026.xlsx
+List Unit Kerja.md
