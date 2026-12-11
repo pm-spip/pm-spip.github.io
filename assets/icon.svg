@@ -1,124 +1,130 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="bgGrad" cx="50%" cy="22%" r="78%">
+    <!-- Deep Navy App Background -->
+    <radialGradient id="bgGrad" cx="50%" cy="20%" r="80%">
       <stop offset="0%" stop-color="#172540" />
-      <stop offset="100%" stop-color="#0b1222" />
+      <stop offset="100%" stop-color="#0a101f" />
     </radialGradient>
-    <linearGradient id="shieldGrad" x1="15%" y1="10%" x2="85%" y2="90%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="52%" stop-color="#0ea5a4" />
-      <stop offset="100%" stop-color="#10b981" />
+
+    <!-- Perpusnas Signature Gradient: Hijau -> Biru (Habis Gelap Terbitlah Terang) -->
+    <linearGradient id="perpusnasShield" x1="12%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="45%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#38bdf8" />
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fde047" />
+
+    <!-- BPKP / SPIP Integrity Curve 1: Merah (Keberanian & Semangat Integritas) -->
+    <linearGradient id="spipRed" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#be123c" />
+      <stop offset="55%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#fb7185" />
+    </linearGradient>
+
+    <!-- BPKP / SPIP Integrity Curve 2: Biru Terang (Keandalan & Kebijaksanaan) -->
+    <linearGradient id="spipBlue" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+
+    <!-- Perpusnas 5-Point Star (Pelita Ilmu & Pancasila) -->
+    <linearGradient id="starGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
       <stop offset="55%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#d97706" />
     </linearGradient>
-    <filter id="softShadow" x="-12%" y="-12%" width="124%" height="124%">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.35" />
+
+    <filter id="drop" x="-12%" y="-12%" width="124%" height="124%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.38" />
+    </filter>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.3" />
     </filter>
   </defs>
 
-  <!-- Full-bleed Navy Background -->
+  <!-- Full-bleed Deep Navy Background -->
   <rect width="512" height="512" fill="url(#bgGrad)" />
 
-  <!-- Symmetrical Heraldic Shield (SPIP Internal Control) -->
+  <!-- Outer SPIP Shield with Perpusnas Hijau -> Biru Gradient -->
   <path
-    d="M 164 62
-       L 348 62
-       C 356 98, 380 118, 414 124
-       L 414 246
-       C 414 348, 344 420, 256 456
-       C 168 420, 98 348, 98 246
-       L 98 124
-       C 132 118, 156 98, 164 62 Z"
-    fill="url(#shieldGrad)"
-    filter="url(#softShadow)"
+    d="M 164 58
+       L 348 58
+       C 356 95, 382 115, 416 122
+       L 416 248
+       C 416 350, 345 422, 256 458
+       C 167 422, 96 350, 96 248
+       L 96 122
+       C 130 115, 156 95, 164 58 Z"
+    fill="url(#perpusnasShield)"
+    filter="url(#drop)"
   />
 
-  <!-- Subtle Inner Shield Rim -->
+  <!-- Inner Deep Navy Core Panel (gives crisp contrast to red/blue SPIP curves & white book) -->
   <path
-    d="M 176 78
-       L 336 78
-       C 344 108, 366 128, 398 135
-       L 398 246
-       C 398 337, 335 404, 256 438
-       C 177 404, 114 337, 114 246
-       L 114 135
-       C 146 128, 168 108, 176 78 Z"
-    fill="none"
-    stroke="#ffffff"
-    stroke-opacity="0.22"
-    stroke-width="4"
+    d="M 178 76
+       L 334 76
+       C 343 108, 366 128, 396 135
+       L 396 247
+       C 396 336, 334 402, 256 435
+       C 178 402, 116 336, 116 247
+       L 116 135
+       C 146 128, 169 108, 178 76 Z"
+    fill="#0f172a"
+    fill-opacity="0.88"
   />
 
-  <!-- Warm Gold 4-Point Integrity Star at Apex -->
-  <path
-    d="M 256 92
-       L 265 117
-       L 290 126
-       L 265 135
-       L 256 160
-       L 247 135
-       L 222 126
-       L 247 117 Z"
-    fill="url(#goldGrad)"
+  <!-- 1. PERPUSNAS 5-POINT STAR (Bintang Segi Lima — Pelita Ilmu & Pancasila) -->
+  <polygon
+    points="256,94 268,128 304,128 275,149 286,184 256,162 226,184 237,149 208,128 244,128"
+    fill="url(#starGold)"
+    filter="url(#softGlow)"
   />
 
-  <!-- Balanced Scales of Integrity (Neraca) -->
-  <g fill="#ffffff" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Central Pillar rising from the Open Book -->
-    <rect x="247" y="176" width="18" height="122" rx="9" stroke="none" />
+  <!-- 2. SPIP / BPKP DUAL SYNERGY INTEGRITY CURVES (Kurva Biru & Merah) -->
+  <!-- Upper Blue Curve (Keandalan & Tata Kelola) -->
+  <path
+    d="M 152 246
+       C 186 202, 246 196, 356 172
+       C 310 212, 242 222, 172 256 Z"
+    fill="url(#spipBlue)"
+  />
+  <!-- Lower Red Curve (Keberanian, Integritas & Pengendalian Risiko) -->
+  <path
+    d="M 164 268
+       C 208 228, 272 224, 368 196
+       C 324 242, 256 254, 186 278 Z"
+    fill="url(#spipRed)"
+  />
 
-    <!-- Horizontal Balance Beam -->
-    <line x1="168" y1="184" x2="344" y2="184" stroke="#ffffff" stroke-width="13" />
-
-    <!-- Gold Center Fulcrum Ring -->
-    <circle cx="256" cy="184" r="13" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="4.5" />
-
-    <!-- Left Scale Chains & Pan -->
-    <line x1="180" y1="190" x2="152" y2="252" stroke="#ffffff" stroke-width="6.5" />
-    <line x1="180" y1="190" x2="208" y2="252" stroke="#ffffff" stroke-width="6.5" />
-    <path d="M 142 252 L 218 252 A 38 30 0 0 1 142 252 Z" stroke="none" />
-
-    <!-- Right Scale Chains & Pan -->
-    <line x1="332" y1="190" x2="304" y2="252" stroke="#ffffff" stroke-width="6.5" />
-    <line x1="332" y1="190" x2="360" y2="252" stroke="#ffffff" stroke-width="6.5" />
-    <path d="M 294 252 L 370 252 A 38 30 0 0 1 294 252 Z" stroke="none" />
-  </g>
-
-  <!-- Open Book Base (Perpustakaan Nasional RI) -->
-  <g>
-    <!-- Left Page -->
+  <!-- 3. PERPUSNAS OPEN BOOK (Buku Terbuka ke Kanan — Ilmu Pengetahuan yang Berkembang) -->
+  <g filter="url(#softGlow)">
+    <!-- Left Page (steady foundation) -->
     <path
-      d="M 250 302
-         C 228 292, 198 290, 174 294
-         L 174 364
-         C 198 360, 228 363, 250 374 Z"
+      d="M 248 296
+         C 224 286, 194 285, 168 292
+         L 168 358
+         C 194 352, 224 354, 248 366 Z"
+      fill="#e2e8f0"
+    />
+    <!-- Right Page Front (opening dynamically to the right) -->
+    <path
+      d="M 260 296
+         C 286 282, 320 278, 352 282
+         L 342 350
+         C 314 346, 284 352, 260 366 Z"
       fill="#ffffff"
     />
-    <!-- Right Page -->
+    <!-- Right Page Second Layer (fanning outward to the right) -->
     <path
-      d="M 262 302
-         C 284 292, 314 290, 338 294
-         L 338 364
-         C 314 360, 284 363, 262 374 Z"
-      fill="#ffffff"
+      d="M 262 366
+         C 292 356, 324 354, 354 362
+         L 360 302
+         C 348 300, 344 300, 344 300
+         L 338 352
+         C 312 348, 284 354, 262 366 Z"
+      fill="#38bdf8"
     />
-    <!-- Lower Book Cover / Binding Cradle -->
-    <path
-      d="M 162 306
-         L 162 376
-         C 194 372, 228 376, 256 388
-         C 284 376, 318 372, 350 376
-         L 350 306"
-      fill="none"
-      stroke="#ffffff"
-      stroke-width="9"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <!-- Warm Gold Book Spine -->
-    <rect x="250" y="300" width="12" height="78" rx="4" fill="url(#goldGrad)" />
+    <!-- Green-to-Blue Book Spine Accent -->
+    <rect x="248" y="294" width="12" height="74" rx="4" fill="url(#perpusnasShield)" />
   </g>
 </svg>
