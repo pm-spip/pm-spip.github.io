@@ -337,15 +337,17 @@ function exportMasterTemplateWorkbook() {
   `;
 
   // --- SHEET 3: KKE 1 & 2 (PENETAPAN TUJUAN) ---
+  syncK1Cascade(d);
   let rowsK1 = `
-    <Row ss:Height="24"><Cell ss:MergeAcross="10" ss:StyleID="sTitle"><Data ss:Type="String">KKLEAD I & KKE 1.1 – 2.3 — PENILAIAN PENETAPAN TUJUAN (${xmlEsc(sat.name)})</Data></Cell></Row>
+    <Row ss:Height="24"><Cell ss:MergeAcross="11" ss:StyleID="sTitle"><Data ss:Type="String">KKLEAD I & KKE 1.1 – 2.3 — PENILAIAN PENETAPAN TUJUAN (${xmlEsc(sat.name)})</Data></Cell></Row>
     <Row></Row>
     <Row ss:Height="22">
       ${buildExcelCell('Kertas Kerja', 'sHeader')}
       ${buildExcelCell('No', 'sHeader')}
-      ${buildExcelCell('Rumusan Sasaran', 'sHeader')}
+      ${buildExcelCell('Rumusan Sasaran / Hierarki', 'sHeader')}
       ${buildExcelCell('Indikator Kinerja', 'sHeader')}
       ${buildExcelCell('Target', 'sHeader')}
+      ${buildExcelCell('Satuan', 'sHeader')}
       ${buildExcelCell('Keterkaitan', 'sHeader')}
       ${buildExcelCell('Sasaran Tepat', 'sHeader')}
       ${buildExcelCell('Indikator Tepat', 'sHeader')}
@@ -355,17 +357,26 @@ function exportMasterTemplateWorkbook() {
     </Row>
   `;
   ['kk1_1', 'kk2_1', 'kk2_2', 'kk2_3'].forEach(kk => {
-    (d.komponen1[kk] || []).forEach((r, idx) => {
+    const flatRows = flattenK1Indicators(d.komponen1[kk] || [], kk);
+    flatRows.forEach((r, idx) => {
+      const sasLabel = kk === 'kk1_1'
+        ? (r.sasaranStrategis || r.sasaran || '')
+        : kk === 'kk2_1'
+          ? [r.sasaranStrategis, r.sasaranProgram || r.namaProgram].filter(Boolean).join(' > ')
+          : kk === 'kk2_2'
+            ? [r.sasaranProgram || r.namaProgram, r.sasaranKegiatan || r.namaKegiatan].filter(Boolean).join(' > ')
+            : [r.sasaranKegiatan || r.namaKegiatan, r.rincianOutput].filter(Boolean).join(' > ');
       rowsK1 += `<Row>
         ${buildExcelCell(kk.toUpperCase().replace('_', '.'), 'sCenter')}
         ${buildExcelCell(idx + 1, 'sCenter')}
-        ${buildExcelCell(r.sasaran, 'sWrap')}
-        ${buildExcelCell(r.indikator, 'sWrap')}
-        ${buildExcelCell(r.target, 'sCenter')}
-        ${buildExcelCell(r.keterkaitan, 'sCenter')}
-        ${buildExcelCell(r.sasaranTepat, 'sCenter')}
-        ${buildExcelCell(r.indikatorTepat, 'sCenter')}
-        ${buildExcelCell(r.targetBaik, 'sCenter')}
+        ${buildExcelCell(sasLabel, 'sWrap')}
+        ${buildExcelCell(r.indikator || '', 'sWrap')}
+        ${buildExcelCell(r.target || '', 'sCenter')}
+        ${buildExcelCell(r.satuan || '', 'sCenter')}
+        ${buildExcelCell(kk === 'kk1_1' ? '-' : (r.keterkaitan || 'Ya'), 'sCenter')}
+        ${buildExcelCell(kk === 'kk2_3' ? '-' : (r.sasaranTepat || 'Ya'), 'sCenter')}
+        ${buildExcelCell(r.indikatorTepat || 'Ya', 'sCenter')}
+        ${buildExcelCell(r.targetBaik || 'Ya', 'sCenter')}
         ${buildExcelCell(r.klusterAoi || '-', 'sWrap')}
         ${buildExcelCell([r.uraianAoi, r.uraianPenyebab].filter(Boolean).join(' | ') || '-', 'sWrap')}
       </Row>`;
@@ -428,7 +439,57 @@ function exportMasterTemplateWorkbook() {
     return rXml;
   };
 
-  // --- SHEET 8: KK 5-9 (PENCAPAIAN TUJUAN) ---
+  // --- SHEET 8-10: KK 5.1 A, KK 5.1 B, KK 5.2 (DETAIL CAPAIAN OUTCOME & OUTPUT) ---
+  const buildK5SheetXml = (k5Key, title) => {
+    const critDefs = getK5CritDefs(k5Key);
+    const flat = flattenK5Indicators(d, k5Key);
+    const sheetRes = calcK5Sheet(d, k5Key);
+    const totalCols = 9 + critDefs.length;
+    let rXml = `
+      <Row ss:Height="24"><Cell ss:MergeAcross="${totalCols - 1}" ss:StyleID="sTitle"><Data ss:Type="String">${xmlEsc(title)} — ${xmlEsc(sat.name)}</Data></Cell></Row>
+      <Row></Row>
+      <Row ss:Height="24">
+        ${buildExcelCell('No', 'sHeader')}
+        ${buildExcelCell('Sasaran / Hierarki', 'sHeader')}
+        ${buildExcelCell('Indikator Kinerja', 'sHeader')}
+        ${buildExcelCell('Satuan', 'sHeader')}
+        ${buildExcelCell('Target', 'sHeader')}
+        ${buildExcelCell('Realisasi', 'sHeader')}
+        ${buildExcelCell('Polaritas', 'sHeader')}
+        ${critDefs.map(c => buildExcelCell(c.label, 'sHeader')).join('')}
+        ${buildExcelCell('Simpulan', 'sHeader')}
+        ${buildExcelCell('Capaian Akhir (%)', 'sHeader')}
+      </Row>
+    `;
+    flat.forEach((ind, idx) => {
+      const res = calcK5Indikator(ind, k5Key);
+      const hier = k5Key === 'kk5_1a'
+        ? (ind.sasaranStrategis || '')
+        : k5Key === 'kk5_1b'
+          ? [ind.sasaranStrategis, ind.sasaranProgram || ind.namaProgram].filter(Boolean).join(' > ')
+          : [ind.sasaranProgram || ind.namaProgram, ind.sasaranKegiatan || ind.namaKegiatan, ind.unitKerja].filter(Boolean).join(' > ');
+      rXml += `<Row>
+        ${buildExcelCell(idx + 1, 'sCenter')}
+        ${buildExcelCell(hier, 'sWrap')}
+        ${buildExcelCell(ind.indikator || '', 'sWrap')}
+        ${buildExcelCell(ind.satuan || '', 'sCenter')}
+        ${buildExcelCell(ind.target || '', 'sCenter')}
+        ${buildExcelCell(ind.realisasi || '', 'sCenter')}
+        ${buildExcelCell(String(ind.polaritas) === '1' ? 'Negatif' : 'Positif', 'sCenter')}
+        ${critDefs.map(c => buildExcelCell(ind[c.field] === 'Tidak' ? 'T' : 'Y', 'sCenter')).join('')}
+        ${buildExcelCell(res.simpulan, 'sCenterBold')}
+        ${buildExcelCell(res.finalPct !== null ? Number(res.finalPct.toFixed(2)) : '-', res.finalPct !== null ? 'sNum' : 'sCenter')}
+      </Row>`;
+    });
+    rXml += `<Row ss:Height="22">
+      <Cell ss:MergeAcross="${totalCols - 3}" ss:StyleID="sTotalLabel"><Data ss:Type="String">RATA-RATA CAPAIAN & GRADE (Skor: ${sheetRes.score})</Data></Cell>
+      ${buildExcelCell(sheetRes.grade, 'sSubHeaderCenter')}
+      ${buildExcelCell(sheetRes.avgPct !== null ? Number(sheetRes.avgPct.toFixed(2)) : 0, 'sTotalNum')}
+    </Row>`;
+    return rXml;
+  };
+
+  // --- SHEET 11: KK 5-9 (RINGKASAN PENCAPAIAN TUJUAN) ---
   const c3 = d.komponen3;
   const k5SummaryStr = (sc.k5_1a.avgPct !== null || sc.k5_1b.avgPct !== null || sc.k5_2.avgPct !== null)
     ? `5.1A: ${sc.k5_1a.avgPct !== null ? sc.k5_1a.avgPct.toFixed(1) + '% (' + sc.k5_1a.grade + ')' : '-'} | 5.1B: ${sc.k5_1b.avgPct !== null ? sc.k5_1b.avgPct.toFixed(1) + '% (' + sc.k5_1b.grade + ')' : '-'} | 5.2: ${sc.k5_2.avgPct !== null ? sc.k5_2.avgPct.toFixed(1) + '% (' + sc.k5_2.grade + ')' : '-'}`
@@ -605,12 +666,15 @@ function exportMasterTemplateWorkbook() {
   </Styles>
   ${buildExcelWorksheet('KKLEAD_SPIP', [280, 80, 75, 80, 85, 90, 95], rowsLead)}
   ${buildExcelWorksheet('NAMA SATKER', [45, 90, 290, 120, 120, 90], rowsSatker)}
-  ${buildExcelWorksheet('KKLEAD I (KK 1-2)', [80, 40, 220, 200, 110, 75, 80, 85, 75, 160, 220], rowsK1)}
+  ${buildExcelWorksheet('KKLEAD I (KK 1-2)', [80, 40, 220, 200, 95, 85, 75, 80, 85, 75, 160, 220], rowsK1)}
   ${buildExcelWorksheet('KK3.1', [55, 150, 200, 65, 65, 65, 280, 230, 160, 200, 160, 180], buildK2SheetXml('kk3_1'))}
   ${buildExcelWorksheet('KK3.2', [55, 150, 200, 65, 65, 65, 280, 230, 160, 200, 160, 180], buildK2SheetXml('kk3_2'))}
   ${buildExcelWorksheet('KK3.3', [55, 150, 200, 65, 65, 65, 280, 230, 160, 200, 160, 180], buildK2SheetXml('kk3_3'))}
   ${buildExcelWorksheet('KK3.4', [55, 150, 200, 65, 65, 65, 280, 230, 160, 200, 160, 180], buildK2SheetXml('kk3_4'))}
-  ${buildExcelWorksheet('KK 5-9', [80, 210, 180, 75, 250, 220], rowsK3)}
+  ${buildExcelWorksheet('KK 5.1 A', [40, 210, 200, 80, 85, 85, 75, 85, 85, 80, 70, 95], buildK5SheetXml('kk5_1a', 'KK 5.1 A — CAPAIAN OUTCOME SASARAN STRATEGIS K/L'))}
+  ${buildExcelWorksheet('KK 5.1 B', [40, 220, 200, 80, 85, 85, 75, 85, 85, 85, 80, 70, 95], buildK5SheetXml('kk5_1b', 'KK 5.1 B — CAPAIAN OUTCOME SASARAN PROGRAM'))}
+  ${buildExcelWorksheet('KK 5.2', [40, 220, 200, 80, 85, 85, 75, 85, 85, 80, 70, 95], buildK5SheetXml('kk5_2', 'KK 5.2 — CAPAIAN OUTPUT SASARAN KEGIATAN'))}
+  ${buildExcelWorksheet('KK 5-9', [80, 210, 220, 75, 250, 220], rowsK3)}
   ${buildExcelWorksheet('REKAP AoI', [45, 130, 200, 110, 180, 240, 240], rowsAoi)}
 </Workbook>`;
 
@@ -623,7 +687,7 @@ function exportMasterTemplateWorkbook() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('File Excel Format Ringkas 9 Sheet (.xls) berhasil diunduh!');
+  showToast('File Excel Hasil PM SPIP (12 Sheet .xls) berhasil diunduh!');
 }
 
 // =====================================================================
@@ -1107,27 +1171,6 @@ async function injectAndDownloadOfficialXlsx(templateBuffer) {
 }
 
 async function handleOfficialExcelExport() {
-  // 1. Cek cache IndexedDB
-  let buf = await getCachedTemplateBuffer();
-  // 2. Jika belum ada, coba fetch ./KK PM manual.xlsx (jika di-host bersama HTML)
-  if (!buf && window.location.protocol !== 'file:') {
-    try {
-      const resp = await fetch('./KK%20PM%20manual.xlsx');
-      if (resp.ok) {
-        buf = await resp.arrayBuffer();
-        await saveCachedTemplateBuffer(buf);
-      }
-    } catch (_) {}
-  }
-  // 3. Jika belum ditemukan, buka modal pemilih template sekali pakai
-  if (!buf) {
-    document.getElementById('template-modal').classList.remove('hidden');
-    return;
-  }
-  try {
-    await injectAndDownloadOfficialXlsx(buf);
-  } catch (err) {
-    showToast('Gagal memproses template .xlsx: ' + err.message, true);
-  }
+  exportMasterTemplateWorkbook();
 }
 

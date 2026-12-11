@@ -201,35 +201,6 @@
     </div>
   </div>
 
-  <!-- Modal Prompt Pilih Master Template .xlsx Saat Export -->
-  <div id="template-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <strong style="font-size: 14px;">Pilih Master Template Official (<code>KK PM manual.xlsx</code>)</strong>
-          <div style="font-size: 11px; color: #94a3b8;">Cukup pilih 1x — file otomatis tersimpan di browser untuk export berikutnya</div>
-        </div>
-        <button type="button" data-close-modal="template-modal" style="color: #cbd5e1; font-size: 16px; padding: 4px 8px;">✕</button>
-      </div>
-      <div class="modal-body" style="line-height: 1.6;">
-        <p style="margin-bottom: 12px;">
-          Untuk menjaga seluruh rumus konsolidasi BPKP (<code>KKLEAD_SPIP</code>, <code>KKLEAD I–III</code>, dan sheet referensi) tetap utuh, pilih file <strong><code>KK PM manual.xlsx</code></strong> dari komputer Anda.
-        </p>
-        <label class="btn btn-sky" style="width: 100%; cursor: pointer; margin-bottom: 10px;">
-          <span>📂 Pilih KK PM manual.xlsx & Unduh Hasil</span>
-          <input type="file" id="export-template-picker" accept=".xlsx" style="display: none;" />
-        </label>
-        <div style="text-align: center; color: var(--text-muted); font-size: 11px; margin: 8px 0;">— atau —</div>
-        <button type="button" id="btn-export-fallback-xls" class="btn btn-outline" style="width: 100%;">
-          Unduh Format Ringkas 9 Sheet (.xls) Tanpa Template Master
-        </button>
-      </div>
-      <div class="modal-foot">
-        <button type="button" data-close-modal="template-modal" class="btn btn-dark">Batal</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 1. BAR SESI PENGGUNA & HAK AKSES (RBAC) -->
   <div class="rbac-bar">
     <div class="container rbac-inner">

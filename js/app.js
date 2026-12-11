@@ -261,21 +261,6 @@ function bindEvents() {
     });
   });
 
-  document.getElementById('export-template-picker').addEventListener('change', async (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const buf = await f.arrayBuffer();
-    await saveCachedTemplateBuffer(buf);
-    document.getElementById('template-modal').classList.add('hidden');
-    e.target.value = '';
-    await injectAndDownloadOfficialXlsx(buf);
-  });
-
-  document.getElementById('btn-export-fallback-xls').addEventListener('click', () => {
-    document.getElementById('template-modal').classList.add('hidden');
-    exportMasterTemplateWorkbook();
-  });
-
   // User Management search, filter, and modal triggers
   document.getElementById('btn-add-user').addEventListener('click', () => openUserEditModal(null));
   document.getElementById('users-search-input').addEventListener('input', renderUsersTable);
