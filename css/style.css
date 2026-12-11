@@ -282,7 +282,7 @@ button:disabled, select:disabled, input:disabled, textarea:disabled {
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 10px;
   align-items: end;
 }
@@ -447,14 +447,14 @@ main {
 /* Grid Helpers */
 .grid-kpi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
   margin-bottom: 18px;
 }
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -611,7 +611,7 @@ tr:hover td {
 
 .tujuan-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -640,6 +640,9 @@ tr:hover td {
 @media (max-width: 920px) {
   .k2-layout {
     grid-template-columns: 1fr;
+  }
+  .subunsur-list {
+    max-height: 260px;
   }
 }
 
@@ -1020,6 +1023,7 @@ footer {
   bottom: calc(100% + 7px);
   left: 0;
   width: 260px;
+  max-width: calc(100vw - 32px);
   background: var(--navy-900);
   color: #f8fafc;
   font-size: 11px;
@@ -1033,7 +1037,8 @@ footer {
 }
 
 .yt-chip:hover .yt-tooltip,
-.yt-chip:focus-within .yt-tooltip {
+.yt-chip:focus-within .yt-tooltip,
+.yt-chip.tooltip-open .yt-tooltip {
   visibility: visible;
   opacity: 1;
 }
@@ -1130,4 +1135,233 @@ footer {
 .pwd-toggle-btn:hover {
   background: var(--bg-subtle);
   color: var(--text-main);
+}
+
+/* Responsive Panel Grids */
+.pk-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px;
+}
+
+.k89-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* =====================================================================
+   MOBILE RESPONSIVE ADJUSTMENTS (<= 640px)
+   ===================================================================== */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .rbac-bar {
+    padding: 8px 0;
+  }
+
+  .rbac-inner,
+  .rbac-controls {
+    gap: 8px;
+  }
+
+  .dark-select {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .app-header {
+    padding: 14px 0;
+  }
+
+  .brand-box {
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .app-title {
+    font-size: 15px;
+  }
+
+  .app-subtitle {
+    font-size: 11px;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .nav-inner {
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 11px;
+  }
+
+  main {
+    padding: 14px 0 32px;
+  }
+
+  .card {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 15px;
+  }
+
+  .kpi-hero,
+  .kpi-card {
+    padding: 14px;
+  }
+
+  .kpi-num {
+    font-size: 26px;
+  }
+
+  .grade-grid {
+    gap: 6px;
+  }
+
+  .grade-btn {
+    padding: 8px 4px;
+    font-size: 11px;
+  }
+
+  .pk-grid,
+  .k89-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .k1-tree-head {
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .k1-tree-body {
+    padding: 8px 10px 10px;
+  }
+
+  .k1-branch {
+    padding-left: 8px;
+  }
+
+  .k1-branch-bar {
+    gap: 6px;
+  }
+
+  .k1-tree-head input,
+  .k1-branch-bar input {
+    min-width: 0 !important;
+    flex: 1 1 100%;
+  }
+
+  .file-row {
+    flex-wrap: wrap;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .modal-head {
+    padding: 12px 14px;
+  }
+
+  .modal-foot {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .toast-wrap {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toast {
+    width: 100%;
+  }
+
+  .login-screen {
+    padding: 14px;
+  }
+
+  .login-head,
+  .login-body {
+    padding: 18px 16px;
+  }
+
+  .form-control,
+  .meta-input {
+    font-size: 16px;
+  }
+
+  .yt-chip.tooltip-open .yt-tooltip {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    top: auto;
+    width: auto;
+    max-width: none;
+    z-index: 120;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .grade-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .yt-chip-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+
+  .yt-info {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .k1-mini-btn {
+    padding: 6px 10px;
+  }
+
+  .pwd-toggle-btn {
+    padding: 5px 10px;
+  }
 }

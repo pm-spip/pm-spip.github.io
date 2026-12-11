@@ -406,6 +406,19 @@ function bindEvents() {
 
   // Delegated Click Events inside Main & Header & Modals
   document.body.addEventListener('click', async (e) => {
+    const ytInfoBtn = e.target.closest('.yt-info');
+    if (ytInfoBtn) {
+      const chip = ytInfoBtn.closest('.yt-chip');
+      const wasOpen = chip && chip.classList.contains('tooltip-open');
+      document.querySelectorAll('.yt-chip.tooltip-open').forEach((el) => el.classList.remove('tooltip-open'));
+      if (chip && !wasOpen) chip.classList.add('tooltip-open');
+      return;
+    }
+
+    if (!e.target.closest('.yt-chip')) {
+      document.querySelectorAll('.yt-chip.tooltip-open').forEach((el) => el.classList.remove('tooltip-open'));
+    }
+
     const pwdToggleBtn = e.target.closest('[data-toggle-pwd]');
     if (pwdToggleBtn) {
       const inputEl = document.getElementById(pwdToggleBtn.getAttribute('data-toggle-pwd'));

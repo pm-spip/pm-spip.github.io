@@ -87,8 +87,8 @@
       </div>
       <div class="modal-body">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;">
-          <input type="text" id="users-search-input" class="form-control" style="flex: 1; min-width: 200px; padding: 7px 10px;" placeholder="Cari username, nama, atau unit kerja..." />
-          <select id="users-role-filter" class="form-control" style="width: 190px; padding: 7px 10px;">
+          <input type="text" id="users-search-input" class="form-control" style="flex: 1 1 180px; min-width: 0; padding: 7px 10px;" placeholder="Cari username, nama, atau unit kerja..." />
+          <select id="users-role-filter" class="form-control" style="flex: 1 1 160px; max-width: 100%; padding: 7px 10px;">
             <option value="">Semua Peran</option>
             <option value="pic_unit">PIC Unit Kerja</option>
             <option value="asesor_aset">Asesor Aset / BMN</option>
@@ -321,7 +321,7 @@
             </div>
             <span id="dash-level-badge" class="badge-instansi">Level 1: Rintisan</span>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 12px;">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 12px;">
             <div>
               <div style="color: #94a3b8; font-size: 11px;">Estimasi MRI</div>
               <strong id="dash-mri" style="color: #6ee7b7; font-size: 14px;">0.00</strong>
@@ -572,8 +572,8 @@
 
         <!-- Filter Bar -->
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <input type="text" id="k2-search-input" class="form-control" style="flex: 1; min-width: 220px;" placeholder="Cari kode/nama sub-unsur atau parameter (misal: Risiko, Aset, APIP, SOP)..." />
-          <select id="k2-unsur-filter" class="form-control" style="width: 260px;">
+          <input type="text" id="k2-search-input" class="form-control" style="flex: 1 1 180px; min-width: 0;" placeholder="Cari kode/nama sub-unsur atau parameter (misal: Risiko, Aset, APIP, SOP)..." />
+          <select id="k2-unsur-filter" class="form-control" style="flex: 1 1 200px; max-width: 100%;">
             <option value="ALL">Semua Unsur SPIP (25 Sub-Unsur)</option>
             <option value="1">1. Lingkungan Pengendalian (8 Sub-Unsur)</option>
             <option value="2">2. Penilaian Risiko (2 Sub-Unsur)</option>

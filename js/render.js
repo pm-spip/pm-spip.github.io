@@ -557,7 +557,7 @@ function renderK1HierarchyTree(kkKey, tree, editable) {
                 <div class="k1-branch lvl-ro">
                   <div class="k1-branch-bar">
                     <span class="tag tag-emerald">RO ${ri + 1}</span>
-                    <input type="text" class="form-control" style="flex: 1; min-width: 200px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ro.rincianOutput)}" data-action="k1-tree-edit" data-level="ro" data-path="${rPath}" data-field="rincianOutput" placeholder="Uraian Rincian Output (RO)..." />
+                    <input type="text" class="form-control" style="flex: 1 1 160px; min-width: 0; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(ro.rincianOutput)}" data-action="k1-tree-edit" data-level="ro" data-path="${rPath}" data-field="rincianOutput" placeholder="Uraian Rincian Output (RO)..." />
                     ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k1-tree-del" data-level="ro" data-path="${rPath}">Hapus RO</button>` : ''}
                   </div>
                   <div class="k1-ind-list">
@@ -576,8 +576,8 @@ function renderK1HierarchyTree(kkKey, tree, editable) {
                 <span class="tag tag-indigo">Kegiatan ${ki + 1}</span>
                 ${kkKey === 'kk2_2' ? `
                   <input type="text" class="form-control" style="width: 200px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.unitKerja)}" data-action="k1-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="unitKerja" placeholder="Unit Kerja" />
-                  <input type="text" class="form-control" style="flex: 1; min-width: 160px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.namaKegiatan)}" data-action="k1-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="namaKegiatan" placeholder="Nama Kegiatan" />
-                  <input type="text" class="form-control" style="flex: 1.2; min-width: 180px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.sasaranKegiatan)}" data-action="k1-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="sasaranKegiatan" placeholder="Uraian Sasaran Kegiatan" />
+                  <input type="text" class="form-control" style="flex: 1 1 160px; min-width: 0; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.namaKegiatan)}" data-action="k1-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="namaKegiatan" placeholder="Nama Kegiatan" />
+                  <input type="text" class="form-control" style="flex: 1.2 1 160px; min-width: 0; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.sasaranKegiatan)}" data-action="k1-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="sasaranKegiatan" placeholder="Uraian Sasaran Kegiatan" />
                   ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k1-tree-del" data-level="kegiatan" data-path="${kPath}">✕</button>` : ''}
                 ` : `
                   <div style="flex: 1; font-size: 12px;">
@@ -603,7 +603,7 @@ function renderK1HierarchyTree(kkKey, tree, editable) {
             <span class="tag tag-sky">Saspro ${pi + 1}</span>
             ${kkKey === 'kk2_1' ? `
               <input type="text" class="form-control" style="width: 220px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.namaProgram)}" data-action="k1-tree-edit" data-level="program" data-path="${pPath}" data-field="namaProgram" placeholder="Nama Program" />
-              <input type="text" class="form-control" style="flex: 1; min-width: 220px; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram)}" data-action="k1-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
+              <input type="text" class="form-control" style="flex: 1 1 160px; min-width: 0; padding: 6px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram)}" data-action="k1-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
               ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k1-tree-del" data-level="program" data-path="${pPath}">✕</button>` : ''}
             ` : `
               <div style="flex: 1; font-size: 12px;">
@@ -972,7 +972,7 @@ function renderTab3() {
         <strong style="font-size: 12px; color: var(--indigo-700);">5. Penjaminan Kualitas (PK) Inspektorat & Catatan Reviu Ortala</strong>
         <span class="tag tag-indigo">Panel APIP / Ortala</span>
       </div>
-      <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px;">
+      <div class="pk-grid">
         <div>
           <label class="form-label">Grade Hasil PK</label>
           <select class="form-control" ${!canReviewPk ? 'disabled' : ''} data-action="edit-k2-field" data-su-id="${su.id}" data-field="gradePk">
@@ -1111,7 +1111,7 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
             <div class="k1-branch-bar">
               <span class="tag tag-sky">Saspro ${pi + 1}</span>
               <input type="text" class="form-control" style="width: 210px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.namaProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="namaProgram" placeholder="Nama Program" />
-              <input type="text" class="form-control" style="flex: 1; min-width: 200px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
+              <input type="text" class="form-control" style="flex: 1 1 160px; min-width: 0; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
               ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="program" data-path="${pPath}">✕</button>` : ''}
             </div>
             <div class="k1-ind-list">
@@ -1135,8 +1135,8 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
               <div class="k1-branch-bar">
                 <span class="tag tag-indigo">Kegiatan ${ki + 1}</span>
                 <input type="text" class="form-control" style="width: 185px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.unitKerja || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="unitKerja" placeholder="Unit Kerja" />
-                <input type="text" class="form-control" style="flex: 1; min-width: 150px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.namaKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="namaKegiatan" placeholder="Nama Kegiatan" />
-                <input type="text" class="form-control" style="flex: 1.2; min-width: 170px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.sasaranKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="sasaranKegiatan" placeholder="Uraian Sasaran Kegiatan" />
+                <input type="text" class="form-control" style="flex: 1 1 150px; min-width: 0; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.namaKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="namaKegiatan" placeholder="Nama Kegiatan" />
+                <input type="text" class="form-control" style="flex: 1.2 1 160px; min-width: 0; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(k.sasaranKegiatan || '')}" data-action="k5-tree-edit" data-level="kegiatan" data-path="${kPath}" data-field="sasaranKegiatan" placeholder="Uraian Sasaran Kegiatan" />
                 ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="kegiatan" data-path="${kPath}">✕</button>` : ''}
               </div>
               <div class="k1-ind-list">
@@ -1151,7 +1151,7 @@ function renderK5HierarchyTree(k5Key, tree, editable) {
           <div class="k1-branch">
             <div class="k1-branch-bar">
               <span class="tag tag-sky">Saspro ${pi + 1}</span>
-              <input type="text" class="form-control" style="flex: 1; min-width: 220px; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
+              <input type="text" class="form-control" style="flex: 1 1 160px; min-width: 0; padding: 5px 8px;" ${!editable ? 'disabled' : ''} value="${escapeHtml(p.sasaranProgram || '')}" data-action="k5-tree-edit" data-level="program" data-path="${pPath}" data-field="sasaranProgram" placeholder="Uraian Sasaran Program..." />
               ${editable ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 10px;" data-action="k5-tree-del" data-level="program" data-path="${pPath}">✕</button>` : ''}
             </div>
             ${kegsHtml}
@@ -1230,7 +1230,7 @@ function renderTab4() {
       </div>
 
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
-        <div style="font-size: 12px; color: var(--text-muted); flex: 1; min-width: 240px;">
+        <div style="font-size: 12px; color: var(--text-muted); flex: 1 1 220px; min-width: 0;">
           <strong style="color: var(--text-main);">${escapeHtml(k5Info.title)}</strong> — ${escapeHtml(k5Info.desc)}
         </div>
         ${can5 ? `
@@ -1311,7 +1311,7 @@ function renderTab4() {
         </div>
         <span class="tag tag-slate" style="font-size: 13px;">${sc.kk89Score.toFixed(2)}</span>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+      <div class="k89-grid">
         <div>
           <label class="form-label">Penyelesaian TLHP BPK & APIP (%)</label>
           <input type="number" step="0.1" class="form-control" ${!can89 ? 'disabled' : ''} value="${escapeHtml(c3.tlhpPct)}" data-action="edit-k3" data-field="tlhpPct" placeholder="Contoh: 92.5" />
