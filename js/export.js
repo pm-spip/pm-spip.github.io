@@ -37,14 +37,14 @@ function loadSampleSimulation() {
         d.komponen2[tk][su.id] = {
           grade: g,
           gradePk: d.status === 'Terverifikasi PK' ? g : '',
-          uraian: `Bahwa ${sat.name.replace(/^\d+\.\s*/, '')} telah melaksanakan ${su.title} pada lingkup ${kkLabel} melalui metode ${su.metode}. Dokumen bukti dukung telah diunggah ke folder Google Drive Ortala.`,
+          uraian: `Bahwa ${sat.name.replace(/^\d+\.\s*/, '')} telah melaksanakan ${su.title} pada lingkup ${kkLabel} melalui metode ${su.metode}. Dokumen bukti dukung telah diunggah.`,
           files: idx < 4 ? [{
             id: 'gd-' + sat.code + '-' + su.id,
             originalName: 'Bukti_Dukung_SPIP_2026.pdf',
             renamedName: `${sat.code}_${kkLabel}_${su.id}_Bukti_Dukung_2026.pdf`,
             ext: 'PDF',
             size: '1.2 MB',
-            folderPath: `GDrive Ortala / SPIP 2026 / ${sat.code} / ${kkLabel} / Sub-Unsur ${su.id}/`,
+            folderPath: `SPIP 2026 / ${sat.code} / ${kkLabel} / Sub-Unsur ${su.id}/`,
             uploadedAt: '09/12/2026 09:30',
             uploadedBy: `PIC ${sat.code}`
           }] : [],
@@ -52,7 +52,7 @@ function loadSampleSimulation() {
           uraianAoi: needAoi ? `Perlu peningkatan konsistensi evaluasi berkala atas ${su.title} menuju Grade A.` : '',
           klusterPenyebab: needAoi ? 'Belum adanya jadwal pemantauan rutin dari pimpinan unit' : '',
           uraianPenyebab: needAoi ? 'Pemantauan masih berfokus pada pelaporan semesteran.' : '',
-          catatanReviu: 'Dokumen bukti dukung pada Google Drive telah diverifikasi Tim Ortala.'
+          catatanReviu: 'Dokumen bukti dukung telah diverifikasi Tim Ortala.'
         };
       });
     });
@@ -66,7 +66,7 @@ function loadSampleSimulation() {
         renamedName: `${sat.code}_KK5_LKjIP_Unit_2026.pdf`,
         ext: 'PDF',
         size: '2.4 MB',
-        folderPath: `GDrive Ortala / SPIP 2026 / ${sat.code} / KK5 / LKjIP_Kinerja/`,
+        folderPath: `SPIP 2026 / ${sat.code} / KK5 / LKjIP_Kinerja/`,
         uploadedAt: '09/12/2026 10:00',
         uploadedBy: `PIC ${sat.code}`
       }],
@@ -88,7 +88,7 @@ function loadSampleSimulation() {
 
   saveState();
   switchTab(state.activeTab);
-  showToast('Data simulasi 17 Unit Kerja Perpusnas & Google Drive Ortala berhasil dimuat!');
+  showToast('Data simulasi 17 Unit Kerja Perpusnas berhasil dimuat!');
 }
 
 function exportCsvReport() {
@@ -115,7 +115,7 @@ function exportCsvReport() {
   csv += `Komponen III: Pencapaian Tujuan,${sc.k3Raw.toFixed(2)},30%,${sc.k3Weighted.toFixed(2)}\n\n`;
 
   csv += `DETAIL PENILAIAN STRUKTUR & PROSES (KK 3.1 - KK 3.4)\n`;
-  csv += `Tujuan,Kode,Unsur,Sub-Unsur,Grade PM,Skor PM,Grade PK,Uraian Pengujian,File GDrive Ortala,Kluster AoI,Uraian AoI,Penyebab\n`;
+  csv += `Tujuan,Kode,Unsur,Sub-Unsur,Grade PM,Skor PM,Grade PK,Uraian Pengujian,File Bukti Dukung,Kluster AoI,Uraian AoI,Penyebab\n`;
 
   ['kk3_1', 'kk3_2', 'kk3_3', 'kk3_4'].forEach(tk => {
     SUBUNSUR_LIST.forEach(su => {
@@ -192,7 +192,7 @@ function exportMasterTemplateWorkbook() {
       ${buildExcelCell('Kode', 'sHeader')}
       ${buildExcelCell('Nama Unit Kerja (17 Satker Perpusnas)', 'sHeader')}
       ${buildExcelCell('Status Pengisian', 'sHeader')}
-      ${buildExcelCell('Jumlah File GDrive Ortala', 'sHeader')}
+      ${buildExcelCell('Jumlah File Bukti Dukung', 'sHeader')}
       ${buildExcelCell('Skor PM Akhir', 'sHeader')}
     </Row>
   `;
@@ -404,7 +404,7 @@ function exportMasterTemplateWorkbook() {
         ${buildExcelCell('Skor PM', 'sHeader')}
         ${buildExcelCell('Grade PK', 'sHeader')}
         ${buildExcelCell('Uraian Hasil Pengujian (Format BPKP)', 'sHeader')}
-        ${buildExcelCell('Daftar Bukti Dukung (GDrive Ortala)', 'sHeader')}
+        ${buildExcelCell('Daftar Bukti Dukung', 'sHeader')}
         ${buildExcelCell('Kluster AoI', 'sHeader')}
         ${buildExcelCell('Uraian AoI', 'sHeader')}
         ${buildExcelCell('Kluster Penyebab', 'sHeader')}
@@ -504,7 +504,7 @@ function exportMasterTemplateWorkbook() {
       ${buildExcelCell('Capaian / Parameter Utama', 'sHeader')}
       ${buildExcelCell('Skor (1-5)', 'sHeader')}
       ${buildExcelCell('Uraian Hasil & AoI', 'sHeader')}
-      ${buildExcelCell('Bukti Dukung GDrive Ortala', 'sHeader')}
+      ${buildExcelCell('Bukti Dukung', 'sHeader')}
     </Row>
     <Row>
       ${buildExcelCell('KK 5.1 & 5.2', 'sCenter')}
@@ -1057,7 +1057,7 @@ async function injectAndDownloadOfficialXlsx(templateBuffer) {
     const files = entry.files || [];
     if (files.length > 0) {
       const links = files.map(f => f.driveUrl ? `${f.renamedName} (${f.driveUrl})` : f.renamedName).join('\n');
-      txt = (txt ? txt + '\n\n' : '') + 'Bukti Dukung GDrive Ortala:\n' + links;
+      txt = (txt ? txt + '\n\n' : '') + 'Bukti Dukung:\n' + links;
     }
     return txt;
   };

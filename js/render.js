@@ -35,11 +35,10 @@ function sanitizeDriveUrl(url) {
 function getDriveFolder(kkCode, subCode) {
   const sat = SATKER_LIST.find(s => s.id === state.activeSatkerId);
   const satName = sat ? `${sat.code} - ${sat.name.replace(/^\d+\.\s*/, '')}` : 'Unit Kerja';
-  return `GDrive Ortala / SPIP 2026 / ${satName} / ${kkCode} / ${subCode}/`;
+  return `SPIP 2026 / ${satName} / ${kkCode} / ${subCode}/`;
 }
 
 function buildUploaderHtml(targetType, targetId, kkCode, subCode, files, disabled) {
-  const folderPath = getDriveFolder(kkCode, subCode);
   const list = files || [];
 
   const filesHtml = list.length > 0
@@ -51,39 +50,32 @@ function buildUploaderHtml(targetType, targetId, kkCode, subCode, files, disable
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="tag tag-rose" style="font-size: 9px; padding: 1px 5px;">${escapeHtml(f.ext || 'PDF')}</span>
               <strong style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(f.renamedName)}</strong>
-              ${safeUrl ? `<span class="tag tag-emerald" style="font-size: 9px; padding: 1px 5px;">Live Drive</span>` : ''}
+              ${safeUrl ? `<span class="tag tag-emerald" style="font-size: 9px; padding: 1px 5px;">Tersimpan</span>` : ''}
             </div>
             <div style="font-size: 10px; color: var(--text-light); margin-top: 2px;">${escapeHtml(f.size)} • Diunggah ${escapeHtml(f.uploadedAt)} (${escapeHtml(f.uploadedBy)})</div>
           </div>
           <div style="display: flex; gap: 6px; flex-shrink: 0;">
-            ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald" style="padding: 4px 8px; font-size: 11px; text-decoration: none;">Buka Drive ↗</a>` : ''}
+            ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald" style="padding: 4px 8px; font-size: 11px; text-decoration: none;">Buka ↗</a>` : ''}
             <button type="button" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" data-action="preview-file" data-target-type="${targetType}" data-target-id="${targetId}" data-file-idx="${idx}">Detail</button>
             ${!disabled ? `<button type="button" class="btn btn-rose" style="padding: 4px 8px; font-size: 11px;" data-action="remove-file" data-target-type="${targetType}" data-target-id="${targetId}" data-file-idx="${idx}">✕</button>` : ''}
           </div>
         </div>
       `;
       }).join('')
-    : `<div style="font-size: 11px; color: var(--text-light); font-style: italic; margin-top: 6px;">Belum ada dokumen bukti dukung yang diunggah ke folder Google Drive Ortala.</div>`;
+    : `<div style="font-size: 11px; color: var(--text-light); font-style: italic; margin-top: 6px;">Belum ada dokumen bukti dukung yang diunggah.</div>`;
 
   return `
     <div class="gdrive-box">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-        <div>
-          <span class="tag tag-emerald">GDrive Ortala</span>
-          <strong style="font-size: 12px; margin-left: 4px;">Direct Upload Bukti Dukung</strong>
-        </div>
+        <strong style="font-size: 12px;">Bukti Dukung</strong>
         <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">${list.length} File Terunggah</span>
       </div>
-      <div class="gdrive-path">📁 ${escapeHtml(folderPath)}</div>
       ${!disabled ? `
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <label class="btn btn-sky" style="cursor: pointer; margin: 0;">
-            <span>📤 Upload File ke Drive Ortala</span>
+            <span>📤 Upload Dokumen</span>
             <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip" style="display: none;" data-action="real-upload" data-target-type="${targetType}" data-target-id="${targetId}" data-kk-code="${kkCode}" data-sub-code="${subCode}" />
           </label>
-          <button type="button" class="btn btn-outline" data-action="sim-upload" data-target-type="${targetType}" data-target-id="${targetId}" data-kk-code="${kkCode}" data-sub-code="${subCode}">
-            + Simulasi Upload
-          </button>
         </div>
       ` : ''}
       ${filesHtml}
@@ -188,7 +180,7 @@ function renderHeaderAndRole() {
     hint.textContent = 'Mode Penjaminan Kualitas (Inspektorat): Baca Eviden, Isi Grade PK & Catatan Reviu';
     badge.textContent = 'Peran: Reviewer PK (Inspektorat)';
     banner.classList.remove('hidden');
-    bannerText.innerHTML = '🔍 <strong>Mode Reviewer PK (Inspektorat):</strong> Uraian asli unit kerja dikunci (read-only). Silakan periksa bukti dukung GDrive dan isi <strong>Grade PK</strong> serta <strong>Catatan Reviu Inspektorat</strong>.';
+    bannerText.innerHTML = '🔍 <strong>Mode Reviewer PK (Inspektorat):</strong> Uraian asli unit kerja dikunci (read-only). Silakan periksa bukti dukung dan isi <strong>Grade PK</strong> serta <strong>Catatan Reviu Inspektorat</strong>.';
     bannerTag.textContent = 'Penjaminan Kualitas (APIP)';
   }
 
@@ -423,7 +415,7 @@ function renderTab1() {
           <td><strong>${idx + 1}</strong></td>
           <td>
             <strong>${escapeHtml(sat.name.replace(/^\d+\.\s*/, ''))}</strong>
-            <div style="font-size: 10px; color: var(--text-light);">Folder: GDrive Ortala / SPIP 2026 / ${sat.code}</div>
+            <div style="font-size: 10px; color: var(--text-light);">Unit Kerja ${sat.code}</div>
           </td>
           <td class="text-center"><span class="tag ${stTag}">${escapeHtml(sd.status)}</span></td>
           <td class="text-center">${ssc.filledCount} / 100</td>
@@ -796,6 +788,75 @@ function renderTab2() {
 // =====================================================================
 // 9. RENDER TAB 3: STRUKTUR & PROSES (KK 3.1 - 3.4 & 25 SUB-UNSUR)
 // =====================================================================
+function isK2EntryComplete(entry, canReviewPk) {
+  if (!entry) return false;
+  const has1 = Boolean(GRADE_SCORE[entry.grade]);
+  const has2 = Boolean(String(entry.uraian || '').trim());
+  const has3 = Array.isArray(entry.files) && entry.files.length > 0;
+  const needsAoi = entry.grade === 'D' || entry.grade === 'E';
+  const has4 = !needsAoi || (
+    Boolean(String(entry.klusterAoi || '').trim()) &&
+    Boolean(String(entry.uraianAoi || '').trim()) &&
+    Boolean(String(entry.klusterPenyebab || '').trim()) &&
+    Boolean(String(entry.uraianPenyebab || '').trim())
+  );
+  const has5 = !canReviewPk || Boolean(String(entry.catatanReviu || '').trim());
+  return has1 && has2 && has3 && has4 && has5;
+}
+
+function renderK2Sidebar() {
+  const d = getCurrentData();
+  const tEntries = d.komponen2[state.activeTujuan] || {};
+  const canReviewPk = state.role === 'reviewer_pk' || state.role === 'admin_ortala';
+  const filled = SUBUNSUR_LIST.filter(su => isK2EntryComplete(tEntries[su.id], canReviewPk)).length;
+  document.getElementById('k2-list-title').textContent = `Daftar Sub-Unsur (${state.activeTujuan.toUpperCase().replace('_', '.')})`;
+  document.getElementById('k2-list-counter').textContent = `${filled} / 25 Terisi`;
+
+  const search = (document.getElementById('k2-search-input').value || '').toLowerCase();
+  const uFilter = document.getElementById('k2-unsur-filter').value;
+
+  const filtered = SUBUNSUR_LIST.filter(su => {
+    const okUnsur = uFilter === 'ALL' || su.unsur === uFilter;
+    const okSearch = !search ||
+      su.id.toLowerCase().includes(search) ||
+      su.title.toLowerCase().includes(search) ||
+      su.parameter.toLowerCase().includes(search);
+    return okUnsur && okSearch;
+  });
+
+  const gradeTagMap = {
+    A: 'tag-emerald',
+    B: 'tag-sky',
+    C: 'tag-amber',
+    D: 'tag-amber',
+    E: 'tag-rose'
+  };
+
+  document.getElementById('k2-subunsur-container').innerHTML = filtered.map(su => {
+    const entry = tEntries[su.id] || {};
+    const active = su.id === state.activeSubunsurId;
+    const validGrade = GRADE_SCORE[entry.grade] ? entry.grade : '';
+    const isComplete = isK2EntryComplete(entry, canReviewPk);
+    const gBadge = (validGrade && isComplete)
+      ? `<span class="tag ${gradeTagMap[validGrade] || 'tag-slate'}">Grade ${escapeHtml(validGrade)}</span>`
+      : `<span class="tag tag-slate">Belum</span>`;
+
+    return `
+      <button type="button" class="subunsur-item ${active ? 'active' : ''}" data-action="select-subunsur" data-su-id="${su.id}">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">${su.id} • ${su.unsurName}</div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-main); margin-top: 2px;">${escapeHtml(su.title)}</div>
+          <div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">
+            ${su.tags.map(t => `<span class="tag tag-slate" style="font-size: 9px; padding: 1px 5px;">${t}</span>`).join('')}
+            <span class="tag tag-sky" style="font-size: 9px; padding: 1px 5px;">Uji: ${su.metode}</span>
+          </div>
+        </div>
+        <div style="flex-shrink: 0;">${gBadge}</div>
+      </button>
+    `;
+  }).join('');
+}
+
 function renderTab3() {
   const allowedTujuan = getAllowedTujuanForRole();
   if (allowedTujuan && state.activeTujuan !== allowedTujuan) {
@@ -826,54 +887,9 @@ function renderTab3() {
   }
 
   // Render Daftar 25 Sub-Unsur
+  renderK2Sidebar();
   const d = getCurrentData();
   const tEntries = d.komponen2[state.activeTujuan] || {};
-  const filled = SUBUNSUR_LIST.filter(su => tEntries[su.id]?.grade).length;
-  document.getElementById('k2-list-title').textContent = `Daftar Sub-Unsur (${state.activeTujuan.toUpperCase().replace('_', '.')})`;
-  document.getElementById('k2-list-counter').textContent = `${filled} / 25 Terisi`;
-
-  const search = (document.getElementById('k2-search-input').value || '').toLowerCase();
-  const uFilter = document.getElementById('k2-unsur-filter').value;
-
-  const filtered = SUBUNSUR_LIST.filter(su => {
-    const okUnsur = uFilter === 'ALL' || su.unsur === uFilter;
-    const okSearch = !search ||
-      su.id.toLowerCase().includes(search) ||
-      su.title.toLowerCase().includes(search) ||
-      su.parameter.toLowerCase().includes(search);
-    return okUnsur && okSearch;
-  });
-
-  const gradeTagMap = {
-    A: 'tag-emerald',
-    B: 'tag-sky',
-    C: 'tag-amber',
-    D: 'tag-amber',
-    E: 'tag-rose'
-  };
-
-  document.getElementById('k2-subunsur-container').innerHTML = filtered.map(su => {
-    const entry = tEntries[su.id] || {};
-    const active = su.id === state.activeSubunsurId;
-    const validGrade = GRADE_SCORE[entry.grade] ? entry.grade : '';
-    const gBadge = validGrade
-      ? `<span class="tag ${gradeTagMap[validGrade] || 'tag-slate'}">Grade ${escapeHtml(validGrade)}</span>`
-      : `<span class="tag tag-slate">Belum</span>`;
-
-    return `
-      <button type="button" class="subunsur-item ${active ? 'active' : ''}" data-action="select-subunsur" data-su-id="${su.id}">
-        <div>
-          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">${su.id} • ${su.unsurName}</div>
-          <div style="font-size: 12px; font-weight: 700; color: var(--text-main); margin-top: 2px;">${escapeHtml(su.title)}</div>
-          <div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">
-            ${su.tags.map(t => `<span class="tag tag-slate" style="font-size: 9px; padding: 1px 5px;">${t}</span>`).join('')}
-            <span class="tag tag-sky" style="font-size: 9px; padding: 1px 5px;">Uji: ${su.metode}</span>
-          </div>
-        </div>
-        <div style="flex-shrink: 0;">${gBadge}</div>
-      </button>
-    `;
-  }).join('');
 
   // Render Detail Sub-Unsur Terpilih
   const su = SUBUNSUR_LIST.find(s => s.id === state.activeSubunsurId) || SUBUNSUR_LIST[0];
@@ -922,16 +938,13 @@ function renderTab3() {
 
     <!-- 2. Uraian Hasil Pengujian -->
     <div style="margin-bottom: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-        <label class="form-label" style="margin-bottom: 0;">2. Uraian Hasil Pengujian (Format Standar BPKP)</label>
-        ${editable ? `<button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" data-action="insert-template" data-su-id="${su.id}">+ Sisip Template "Bahwa... Telah..."</button>` : ''}
-      </div>
-      <textarea rows="3" class="form-control" ${!editable ? 'disabled' : ''} data-action="edit-k2-field" data-su-id="${su.id}" data-field="uraian" placeholder="Contoh: Bahwa unit kerja telah menetapkan kebijakan dan melaksanakan pengendalian sesuai kriteria...">${escapeHtml(entry.uraian)}</textarea>
+      <label class="form-label">2. Uraian Hasil Pengujian</label>
+      <textarea rows="3" class="form-control" ${!editable ? 'disabled' : ''} data-action="edit-k2-field" data-su-id="${su.id}" data-field="uraian" placeholder="Tuliskan uraian hasil pengujian...">${escapeHtml(entry.uraian)}</textarea>
     </div>
 
-    <!-- 3. Direct Upload Eviden ke Google Drive Ortala -->
+    <!-- 3. Bukti Dukung -->
     <div style="margin-bottom: 14px;">
-      <label class="form-label">3. Bukti Dukung (Otomatis Tersimpan ke Folder Google Drive Ortala)</label>
+      <label class="form-label">3. Bukti Dukung</label>
       ${buildUploaderHtml('k2', su.id, kkCode, `Sub-Unsur ${su.id}`, entry.files, !editable)}
     </div>
 

@@ -663,46 +663,6 @@ function bindEvents() {
       saveState();
       renderTab3();
       updateGlobalChips();
-    } else if (action === 'insert-template') {
-      const suId = target.getAttribute('data-su-id');
-      const su = SUBUNSUR_LIST.find(s => s.id === suId);
-      const entry = d.komponen2[state.activeTujuan][suId];
-      const kText = entry.grade ? su.kriteria[entry.grade] : su.parameter;
-      entry.uraian = `Bahwa unit kerja telah melaksanakan ${su.title} melalui metode ${su.metode}. Hasil pengujian menunjukkan bahwa ${kText.charAt(0).toLowerCase() + kText.slice(1)}`;
-      saveState();
-      renderTab3();
-    } else if (action === 'sim-upload') {
-      const tType = target.getAttribute('data-target-type');
-      const tId = target.getAttribute('data-target-id');
-      const kkCode = target.getAttribute('data-kk-code');
-      const subCode = target.getAttribute('data-sub-code');
-      const sat = SATKER_LIST.find(s => s.id === state.activeSatkerId);
-
-      const samples = ['SK_dan_SOP_Pelaksanaan_2026.pdf', 'Notulensi_dan_Laporan_Monev.pdf', 'Rekap_Data_Dukung_SPIP.xlsx'];
-      const orig = samples[Math.floor(Math.random() * samples.length)];
-      const ext = orig.split('.').pop().toUpperCase();
-      const fileRecord = {
-        id: 'gd-' + Math.random().toString(36).substring(2, 9),
-        originalName: orig,
-        renamedName: `${sat?.code || 'UNIT'}_${kkCode}_${tId}_${orig}`,
-        ext,
-        size: '1.3 MB',
-        folderPath: getDriveFolder(kkCode, subCode),
-        uploadedAt: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
-        uploadedBy: state.session?.fullName || (state.role === 'pic_unit' ? `PIC ${sat?.code}` : 'Tim Ortala')
-      };
-
-      if (tType === 'k2') {
-        d.komponen2[state.activeTujuan][tId].files.push(fileRecord);
-        saveState();
-        renderTab3();
-      } else if (tType === 'k3') {
-        d.komponen3[tId].push(fileRecord);
-        saveState();
-        renderTab4();
-      }
-      updateGlobalChips();
-      showToast('Simulasi file bukti dukung ditambahkan.');
     } else if (action === 'remove-file') {
       const tType = target.getAttribute('data-target-type');
       const tId = target.getAttribute('data-target-id');
@@ -730,15 +690,15 @@ function bindEvents() {
       const safeDriveUrl = sanitizeDriveUrl(fObj.driveUrl);
       document.getElementById('gdrive-modal-body').innerHTML = `
         <div style="background: var(--emerald-50); border: 1px solid var(--emerald-100); padding: 12px; border-radius: 10px; margin-bottom: 12px;">
-          <span class="tag tag-emerald">Tersimpan di Google Drive Ortala</span>
+          <span class="tag tag-emerald">Dokumen Bukti Dukung Tersimpan</span>
           <div style="font-weight: 800; font-size: 13px; margin-top: 6px; word-break: break-all;">${escapeHtml(fObj.renamedName)}</div>
         </div>
         <div style="background: var(--bg-subtle); border: 1px solid var(--border); padding: 12px; border-radius: 10px; line-height: 1.8;">
-          <div><strong>Lokasi Folder Drive:</strong> <code>${escapeHtml(fObj.folderPath)}</code></div>
+          <div><strong>Lokasi Folder:</strong> <code>${escapeHtml(fObj.folderPath)}</code></div>
           <div><strong>Nama File Asli:</strong> ${escapeHtml(fObj.originalName)}</div>
           <div><strong>Ukuran & Waktu:</strong> ${escapeHtml(fObj.size)} • ${escapeHtml(fObj.uploadedAt)}</div>
           <div><strong>Pengunggah:</strong> ${escapeHtml(fObj.uploadedBy)}</div>
-          ${safeDriveUrl ? `<div style="margin-top: 10px;"><a href="${escapeHtml(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald" style="text-decoration: none;">Buka Dokumen di Google Drive ↗</a></div>` : ''}
+          ${safeDriveUrl ? `<div style="margin-top: 10px;"><a href="${escapeHtml(safeDriveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald" style="text-decoration: none;">Buka Dokumen ↗</a></div>` : ''}
         </div>
       `;
       document.getElementById('gdrive-modal').classList.remove('hidden');
@@ -876,6 +836,7 @@ function bindEvents() {
       const field = target.getAttribute('data-field');
       d.komponen2[state.activeTujuan][suId][field] = target.value;
       saveState();
+      renderK2Sidebar();
       if (field === 'gradePk') updateGlobalChips();
     } else if (action === 'edit-k3') {
       const field = target.getAttribute('data-field');
@@ -913,7 +874,7 @@ function bindEvents() {
             if (!state.session || !state.session.token) {
               throw new Error('Sesi berakhir. Silakan login kembali sebelum mengunggah.');
             }
-            showToast(`Mengunggah ${renamedName} ke Google Drive Ortala...`);
+            showToast(`Mengunggah ${renamedName} ke server...`);
             const base64Data = await toBase64(f);
             const res = await fetch(uploadEndpoint, {
               method: 'POST',
@@ -953,7 +914,7 @@ function bindEvents() {
             }
 
             saveState();
-            showToast(`Tersimpan di Google Drive Ortala: ${newFileObj.renamedName}`);
+            showToast(`Berhasil diunggah: ${newFileObj.renamedName}`);
           } catch (err) {
             showToast(`Gagal mengunggah ${f.name}: ${err.message}`, true);
           }
