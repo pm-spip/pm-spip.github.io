@@ -72,37 +72,97 @@ function logoutUser(skipRemote) {
   document.getElementById('login-screen').classList.remove('hidden');
 }
 
+let cachedUsersList = [];
+
+const ROLE_LABELS = {
+  admin_ortala: 'Admin Ortala',
+  pic_unit: 'PIC Unit',
+  asesor_aset: 'Asesor Aset',
+  asesor_keuangan: 'Asesor Keuangan',
+  asesor_ketaatan: 'Asesor Ketaatan',
+  reviewer_pk: 'Reviewer PK'
+};
+
 async function openUsersModal() {
   if (!state.session || !state.session.token) return;
   const satSel = document.getElementById('usr-satker');
   satSel.innerHTML = `<option value="">-- Semua Unit (Admin / Reviewer) --</option>` +
     SATKER_LIST.map(s => `<option value="${s.id}">${escapeHtml(s.name)} [${escapeHtml(s.code)}]</option>`).join('');
 
-  let users = [];
   try {
     const res = await callGasApi(backendCfg.dbUrl, { action: 'listUsers', token: state.session.token });
-    users = res.users || [];
+    cachedUsersList = res.users || [];
   } catch (err) {
     showToast('Gagal memuat daftar user dari server: ' + err.message, true);
   }
-  renderUsersTable(users);
+  renderUsersTable();
   document.getElementById('users-modal').classList.remove('hidden');
 }
 
-function renderUsersTable(users) {
-  const tbody = document.getElementById('tbody-users');
-  tbody.innerHTML = (users || []).map(u => {
+function openUserEditModal(userObj) {
+  const isEdit = Boolean(userObj && userObj.username);
+  const titleEl = document.getElementById('user-edit-modal-title');
+  const subEl = document.getElementById('user-edit-modal-sub');
+  const usrInput = document.getElementById('usr-username');
+  const pwdLabel = document.getElementById('usr-password-label');
+  const pwdInput = document.getElementById('usr-password');
+  const saveBtn = document.getElementById('btn-save-user');
+
+  titleEl.textContent = isEdit ? `Edit Akun: ${userObj.username}` : 'Tambah Akun Pengguna Baru';
+  subEl.textContent = isEdit
+    ? 'Perbarui nama, peran, unit kerja, status, atau reset password akun ini.'
+    : 'Lengkapi informasi akun dan hak akses unit kerja.';
+  saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Akun';
+
+  usrInput.value = isEdit ? userObj.username : '';
+  usrInput.readOnly = isEdit;
+  usrInput.style.background = isEdit ? 'var(--bg-subtle)' : '';
+
+  pwdLabel.textContent = isEdit ? 'Password Baru (opsional)' : 'Password Awal';
+  pwdInput.placeholder = isEdit ? 'Kosongkan jika tidak diubah' : 'Masukkan password awal...';
+  pwdInput.value = '';
+
+  document.getElementById('usr-fullname').value = isEdit ? (userObj.fullName || '') : '';
+  document.getElementById('usr-role').value = isEdit ? (userObj.role || 'pic_unit') : 'pic_unit';
+  document.getElementById('usr-satker').value = isEdit ? (userObj.satkerId || '') : '';
+  document.getElementById('usr-active').value = isEdit ? (userObj.active ? 'true' : 'false') : 'true';
+
+  document.getElementById('user-edit-modal').classList.remove('hidden');
+}
+
+function renderUsersTable() {
+  const q = (document.getElementById('users-search-input')?.value || '').trim().toLowerCase();
+  const roleFilter = document.getElementById('users-role-filter')?.value || '';
+  const filtered = (cachedUsersList || []).filter(u => {
+    if (roleFilter && u.role !== roleFilter) return false;
+    if (!q) return true;
     const sat = SATKER_LIST.find(s => s.id === u.satkerId);
+    const hay = `${u.username} ${u.fullName} ${u.role} ${sat ? sat.name + ' ' + sat.code : 'semua unit'}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const badgeEl = document.getElementById('users-count-badge');
+  if (badgeEl) badgeEl.textContent = `${filtered.length} / ${cachedUsersList.length} Akun`;
+
+  const tbody = document.getElementById('tbody-users');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: var(--text-muted);">Tidak ada akun yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(u => {
+    const sat = SATKER_LIST.find(s => s.id === u.satkerId);
+    const roleLabel = ROLE_LABELS[u.role] || u.role;
     return `
       <tr>
         <td><strong>${escapeHtml(u.username)}</strong></td>
         <td>${escapeHtml(u.fullName)}</td>
-        <td><span class="tag tag-indigo">${escapeHtml(u.role)}</span></td>
+        <td><span class="tag tag-indigo">${escapeHtml(roleLabel)}</span></td>
         <td>${sat ? escapeHtml(sat.code + ' — ' + sat.name.replace(/^\d+\.\s*/, '')) : 'Semua Unit'}</td>
         <td><code style="font-size: 11px;">${escapeHtml(u.allowedKK || '-')}</code></td>
         <td><span class="tag ${u.active !== false ? 'tag-emerald' : 'tag-rose'}">${u.active !== false ? 'Aktif' : 'Nonaktif'}</span></td>
         <td class="text-right">
-          <button type="button" class="btn btn-outline" style="padding: 3px 8px; font-size: 11px;" data-action="edit-user-row" data-username="${escapeHtml(u.username)}" data-fullname="${escapeHtml(u.fullName)}" data-role="${escapeHtml(u.role)}" data-satker="${escapeHtml(u.satkerId || '')}" data-active="${u.active !== false ? 'true' : 'false'}">Edit</button>
+          <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" data-action="edit-user-row" data-username="${escapeHtml(u.username)}" data-fullname="${escapeHtml(u.fullName)}" data-role="${escapeHtml(u.role)}" data-satker="${escapeHtml(u.satkerId || '')}" data-active="${u.active !== false ? 'true' : 'false'}">Edit</button>
         </td>
       </tr>
     `;
@@ -212,10 +272,10 @@ function bindEvents() {
     exportMasterTemplateWorkbook();
   });
 
-  // User Management form
-  document.getElementById('btn-reset-user-form').addEventListener('click', () => {
-    document.getElementById('user-form').reset();
-  });
+  // User Management search, filter, and modal triggers
+  document.getElementById('btn-add-user').addEventListener('click', () => openUserEditModal(null));
+  document.getElementById('users-search-input').addEventListener('input', renderUsersTable);
+  document.getElementById('users-role-filter').addEventListener('change', renderUsersTable);
 
   document.getElementById('user-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -248,6 +308,7 @@ function bindEvents() {
         user: { username, password, fullName, role, satkerId, allowedKK, active }
       });
       showToast(`Akun ${username} disimpan ke server.`);
+      document.getElementById('user-edit-modal').classList.add('hidden');
       await openUsersModal();
       document.getElementById('user-form').reset();
     } catch (err) {
@@ -351,12 +412,13 @@ function bindEvents() {
     const d = getCurrentData();
 
     if (action === 'edit-user-row') {
-      document.getElementById('usr-username').value = target.getAttribute('data-username') || '';
-      document.getElementById('usr-fullname').value = target.getAttribute('data-fullname') || '';
-      document.getElementById('usr-role').value = target.getAttribute('data-role') || 'pic_unit';
-      document.getElementById('usr-satker').value = target.getAttribute('data-satker') || '';
-      document.getElementById('usr-active').value = target.getAttribute('data-active') || 'true';
-      document.getElementById('usr-password').value = '';
+      openUserEditModal({
+        username: target.getAttribute('data-username') || '',
+        fullName: target.getAttribute('data-fullname') || '',
+        role: target.getAttribute('data-role') || 'pic_unit',
+        satkerId: target.getAttribute('data-satker') || '',
+        active: (target.getAttribute('data-active') || 'true') === 'true'
+      });
     } else if (action === 'wf-submit') {
       const allowedT = getAllowedTujuanForRole();
       const tList = allowedT ? [allowedT] : ['kk3_1', 'kk3_2', 'kk3_3', 'kk3_4'];
