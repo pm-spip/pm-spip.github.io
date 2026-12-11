@@ -172,7 +172,7 @@ function renderUsersTable() {
   }).join('');
 }
 
-function showConfirmDialog(title, message, okLabel) {
+function showConfirmDialog(title, message, okLabel, isDanger) {
   return new Promise((resolve) => {
     const modal = document.getElementById('confirm-modal');
     const titleEl = document.getElementById('confirm-modal-title');
@@ -187,6 +187,7 @@ function showConfirmDialog(title, message, okLabel) {
     titleEl.textContent = title || 'Konfirmasi';
     bodyEl.textContent = message || '';
     okBtn.textContent = okLabel || 'Ya, Lanjutkan';
+    okBtn.className = isDanger ? 'btn btn-rose' : 'btn btn-emerald';
     modal.classList.remove('hidden');
 
     const cleanup = (ans) => {
@@ -334,8 +335,26 @@ function bindEvents() {
   });
 
   // Header action buttons
-  document.getElementById('btn-load-sample').addEventListener('click', loadSampleSimulation);
-  document.getElementById('btn-reset-satker').addEventListener('click', () => {
+  document.getElementById('btn-load-sample').addEventListener('click', async () => {
+    const satObj = SATKER_LIST.find(s => s.id === state.activeSatkerId);
+    const confirmed = await showConfirmDialog(
+      'Muat Data Simulasi?',
+      `Data kertas kerja pada unit "${satObj?.name || state.activeSatkerId}" saat ini akan ditimpa dengan data contoh simulasi dan langsung tersimpan ke server. Lanjutkan?`,
+      'Ya, Timpa dengan Simulasi',
+      true
+    );
+    if (!confirmed) return;
+    loadSampleSimulation();
+  });
+  document.getElementById('btn-reset-satker').addEventListener('click', async () => {
+    const satObj = SATKER_LIST.find(s => s.id === state.activeSatkerId);
+    const confirmed = await showConfirmDialog(
+      'Reset Kertas Kerja Unit Ini?',
+      `PERINGATAN: Seluruh isian kertas kerja (Komponen I, II, dan III) pada unit "${satObj?.name || state.activeSatkerId}" akan dikosongkan dan langsung tersimpan ke server. Tindakan ini tidak dapat dibatalkan.`,
+      'Ya, Reset Unit Ini',
+      true
+    );
+    if (!confirmed) return;
     state.satkerData[state.activeSatkerId] = createDefaultSatkerData();
     saveState();
     switchTab(state.activeTab);
