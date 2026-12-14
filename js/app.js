@@ -281,10 +281,10 @@ function bindEvents() {
         : role === 'asesor_aset' ? 'KK3.3,KK7'
           : role === 'asesor_keuangan' ? 'KK3.2,KK6'
             : role === 'asesor_ketaatan' ? 'KK3.4,KK9'
-              : satkerId === 'u02' ? 'KK1,KK2,KK3.2,KK5.1,KK5.2,KK6'
+              : satkerId === 'u02' ? 'KK1,KK2,KK5.1,KK5.2'
                 : satkerId === 'u03' ? 'KK3.3,KK7'
                   : satkerId === 'u15' ? 'KK3.4,KK8,KK9'
-                    : 'KK3.1,KKE2.2,KKE2.3,KK5.2';
+                    : 'KK3.1';
 
     if (!state.session || !state.session.token) {
       showToast('Sesi berakhir. Silakan login kembali.', true);
@@ -452,7 +452,7 @@ function bindEvents() {
       });
     } else if (action === 'wf-submit') {
       const allowedT = getAllowedTujuanForRole();
-      const tList = allowedT ? [allowedT] : ['kk3_1', 'kk3_2', 'kk3_3', 'kk3_4'];
+      const tList = allowedT === 'none' ? [] : (allowedT ? [allowedT] : ['kk3_1', 'kk3_2', 'kk3_3', 'kk3_4']);
       const missingAoi = [];
       tList.forEach(tk => {
         SUBUNSUR_LIST.forEach(su => {

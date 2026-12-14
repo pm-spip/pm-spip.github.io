@@ -148,8 +148,9 @@ function renderHeaderAndRole() {
     hint.textContent = 'Akses Penuh: Konsolidasi 17 Unit Kerja, Kelola User, Reviu Eviden & Penguncian Nilai';
     badge.textContent = 'Peran: Admin Utama Tim PM (Ortala)';
   } else if (state.role === 'pic_unit') {
-    const hideTab2 = state.activeSatkerId === 'u03' || state.activeSatkerId === 'u15';
-    if (hideTab2) document.querySelector('[data-tab="tab2"]').classList.add('hidden');
+    if (state.activeSatkerId !== 'u02') document.querySelector('[data-tab="tab2"]').classList.add('hidden');
+    if (state.activeSatkerId === 'u02') document.querySelector('[data-tab="tab3"]').classList.add('hidden');
+    if (!['u02', 'u03', 'u15'].includes(state.activeSatkerId)) document.querySelector('[data-tab="tab4"]').classList.add('hidden');
     hint.textContent = `Terkunci pada ${satObj.name} (${satObj.kkScope})`;
     badge.textContent = `PIC Unit: ${satObj.code}`;
     banner.classList.remove('hidden');

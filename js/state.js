@@ -281,7 +281,7 @@ function getAllowedTujuanForRole() {
   if (state.role === 'asesor_keuangan') return 'kk3_2';
   if (state.role === 'asesor_ketaatan') return 'kk3_4';
   if (state.role === 'pic_unit') {
-    if (state.activeSatkerId === 'u02') return 'kk3_2';
+    if (state.activeSatkerId === 'u02') return 'none';
     if (state.activeSatkerId === 'u03') return 'kk3_3';
     if (state.activeSatkerId === 'u15') return 'kk3_4';
     return 'kk3_1';
@@ -296,10 +296,10 @@ function isK3CardEditable(cardKey) {
   if (state.role === 'asesor_keuangan') return cardKey === 'kk6';
   if (state.role === 'asesor_ketaatan') return cardKey === 'kk89';
   if (state.role === 'pic_unit') {
-    if (state.activeSatkerId === 'u02') return cardKey === 'kk5' || cardKey === 'kk6';
+    if (state.activeSatkerId === 'u02') return cardKey === 'kk5';
     if (state.activeSatkerId === 'u03') return cardKey === 'kk7';
     if (state.activeSatkerId === 'u15') return cardKey === 'kk89';
-    return cardKey === 'kk5';
+    return false;
   }
   return false;
 }

@@ -4,23 +4,23 @@
 // 1. DATA REFERENSI MASTER (17 SATKER PERPUSNAS & 25 SUB-UNSUR SPIP)
 // =====================================================================
 const SATKER_LIST = [
-  { id: 'u01', code: 'BHOKH', name: '1. Biro Hukum, Organisasi, Kerja Sama dan Humas', kk3_1Col: 'L', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2 (Pengelola PM Ortala)' },
-  { id: 'u02', code: 'BRENKEU', name: '2. Biro Perencanaan dan Keuangan', kk3_1Col: null, kkScope: 'KK 1, KK 2, KK 3.2, KK 5.1, KK 5.2, KK 6' },
+  { id: 'u01', code: 'BHOKH', name: '1. Biro Hukum, Organisasi, Kerja Sama dan Humas', kk3_1Col: 'L', kkScope: 'KK 3.1 (Pengelola PM Ortala)' },
+  { id: 'u02', code: 'BRENKEU', name: '2. Biro Perencanaan dan Keuangan', kk3_1Col: null, kkScope: 'KK 1, KK 2, KK 5.1, KK 5.2' },
   { id: 'u03', code: 'BSDMU', name: '3. Biro Sumber Daya Manusia dan Umum', kk3_1Col: null, kkScope: 'KK 3.3, KK 7' },
-  { id: 'u04', code: 'PUSBINPUS', name: '4. Pusat Pembinaan Pustakawan', kk3_1Col: 'R', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u05', code: 'PUSDATIN', name: '5. Pusat Data dan Informasi', kk3_1Col: 'X', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u06', code: 'PUSDIKLAT', name: '6. Pusat Pendidikan dan Pelatihan', kk3_1Col: 'AD', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u07', code: 'PJIPNN', name: '7. Pusat Jasa Informasi dan Pengelolaan Naskah Nusantara', kk3_1Col: 'AJ', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u08', code: 'PPAMBP', name: '8. Pusat Preservasi dan Alih Media Bahan Perpustakaan', kk3_1Col: 'AP', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u09', code: 'PBPBP', name: '9. Pusat Bibliografi dan Pengolahan Bahan Perpustakaan', kk3_1Col: 'AV', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u10', code: 'DITDPKP', name: '10. Direktorat Deposit dan Pengembangan Koleksi Perpustakaan', kk3_1Col: 'BB', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u11', code: 'DITSA', name: '11. Direktorat Standardisasi dan Akreditasi', kk3_1Col: 'BH', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u12', code: 'P3UK', name: '12. Pusat Pengembangan Perpustakaan Umum dan Khusus', kk3_1Col: 'BN', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u13', code: 'P3SMPT', name: '13. Pusat Pengembangan Perpustakaan Sekolah/Madrasah dan Perguruan Tinggi', kk3_1Col: 'BT', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u14', code: 'PAPBBL', name: '14. Pusat Analisis Perpustakaan dan Pengembangan Budaya Baca', kk3_1Col: 'BZ', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
+  { id: 'u04', code: 'PUSBINPUS', name: '4. Pusat Pembinaan Pustakawan', kk3_1Col: 'R', kkScope: 'KK 3.1' },
+  { id: 'u05', code: 'PUSDATIN', name: '5. Pusat Data dan Informasi', kk3_1Col: 'X', kkScope: 'KK 3.1' },
+  { id: 'u06', code: 'PUSDIKLAT', name: '6. Pusat Pendidikan dan Pelatihan', kk3_1Col: 'AD', kkScope: 'KK 3.1' },
+  { id: 'u07', code: 'PJIPNN', name: '7. Pusat Jasa Informasi dan Pengelolaan Naskah Nusantara', kk3_1Col: 'AJ', kkScope: 'KK 3.1' },
+  { id: 'u08', code: 'PPAMBP', name: '8. Pusat Preservasi dan Alih Media Bahan Perpustakaan', kk3_1Col: 'AP', kkScope: 'KK 3.1' },
+  { id: 'u09', code: 'PBPBP', name: '9. Pusat Bibliografi dan Pengolahan Bahan Perpustakaan', kk3_1Col: 'AV', kkScope: 'KK 3.1' },
+  { id: 'u10', code: 'DITDPKP', name: '10. Direktorat Deposit dan Pengembangan Koleksi Perpustakaan', kk3_1Col: 'BB', kkScope: 'KK 3.1' },
+  { id: 'u11', code: 'DITSA', name: '11. Direktorat Standardisasi dan Akreditasi', kk3_1Col: 'BH', kkScope: 'KK 3.1' },
+  { id: 'u12', code: 'P3UK', name: '12. Pusat Pengembangan Perpustakaan Umum dan Khusus', kk3_1Col: 'BN', kkScope: 'KK 3.1' },
+  { id: 'u13', code: 'P3SMPT', name: '13. Pusat Pengembangan Perpustakaan Sekolah/Madrasah dan Perguruan Tinggi', kk3_1Col: 'BT', kkScope: 'KK 3.1' },
+  { id: 'u14', code: 'PAPBBL', name: '14. Pusat Analisis Perpustakaan dan Pengembangan Budaya Baca', kk3_1Col: 'BZ', kkScope: 'KK 3.1' },
   { id: 'u15', code: 'ITJEN', name: '15. Inspektorat', kk3_1Col: null, kkScope: 'KK 3.4, KK 8/9, Penjaminan Kualitas (PK)' },
-  { id: 'u16', code: 'UPT-BK', name: '16. UPT Perpustakaan Proklamator Bung Karno', kk3_1Col: 'CF', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' },
-  { id: 'u17', code: 'UPT-BH', name: '17. UPT Perpustakaan Proklamator Bung Hatta', kk3_1Col: 'CL', kkScope: 'KK 3.1, KKE 2.2/2.3, KK 5.2' }
+  { id: 'u16', code: 'UPT-BK', name: '16. UPT Perpustakaan Proklamator Bung Karno', kk3_1Col: 'CF', kkScope: 'KK 3.1' },
+  { id: 'u17', code: 'UPT-BH', name: '17. UPT Perpustakaan Proklamator Bung Hatta', kk3_1Col: 'CL', kkScope: 'KK 3.1' }
 ];
 
 // Matriks pemetaan baris parameter di KK PM manual.xlsx (untuk ekspor langsung ke master template)
