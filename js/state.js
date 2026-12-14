@@ -166,7 +166,7 @@ function createDefaultSatkerData() {
   return {
     status: 'Draft Pengisian',
     locked: false,
-    periode: '01 Juli 2025 s.d. 30 Juni 2026',
+    periode: '01 Juli 2026 s.d. 30 Juni 2027',
     komponen1: {
       kk1_1: [
         {

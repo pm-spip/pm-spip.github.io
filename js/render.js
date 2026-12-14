@@ -105,8 +105,10 @@ function renderHeaderAndRole() {
   }
 
   const d = getCurrentData();
-  document.getElementById('input-periode').value = d.periode || '';
-  document.getElementById('input-periode').disabled = state.role !== 'admin_ortala';
+  const periodeEl = document.getElementById('input-periode');
+  const hasOpt = Array.from(periodeEl.options || []).some(o => o.value === d.periode);
+  periodeEl.value = hasOpt ? d.periode : '01 Juli 2026 s.d. 30 Juni 2027';
+  periodeEl.disabled = state.role !== 'admin_ortala';
 
   const statusBox = document.getElementById('satker-status-box');
   statusBox.textContent = d.status + (d.locked ? ' 🔒' : '');

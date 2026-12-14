@@ -907,7 +907,7 @@ async function injectAndDownloadOfficialXlsx(templateBuffer) {
 
   // 1. Update NAMA SATKER jika sheet tersedia di template
   await editSheetByName('NAMA SATKER', (doc, sd, rc) => {
-    setXlsxCell(doc, sd, rc, 'C3', `PENILAIAN MANDIRI MATURITAS PENYELENGGARAAN SPIP\nPERPUSTAKAAN NASIONAL RI\nPeriode Penilaian ${activeData.periode || '01 Juli 2025 s.d. 30 Juni 2026'}`);
+    setXlsxCell(doc, sd, rc, 'C3', `PENILAIAN MANDIRI MATURITAS PENYELENGGARAAN SPIP\nPERPUSTAKAAN NASIONAL RI\nPeriode Penilaian ${activeData.periode || '01 Juli 2026 s.d. 30 Juni 2027'}`);
     SATKER_LIST.forEach((u, idx) => {
       const r = 6 + idx;
       const ud = getSatkerData(u.id);
